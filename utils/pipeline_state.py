@@ -11,7 +11,9 @@ silently migrated on load by `_migrate_legacy_step_keys`.
 """
 
 import json
+import os
 import re
+import tempfile
 import datetime
 from pathlib import Path
 
@@ -31,8 +33,18 @@ def load_pipeline_state(project_name: str) -> dict:
 
 def save_pipeline_state(project_name: str, state: dict):
     path = PROJECTS_DIR / project_name / "pipeline.json"
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(state, f, indent=2, ensure_ascii=False)
+    fd, tmp_path = tempfile.mkstemp(
+        dir=path.parent, prefix=f".{path.name}.", suffix=".tmp"
+    )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(state, f, indent=2, ensure_ascii=False)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, path)
+    except Exception:
+        os.remove(tmp_path)
+        raise
 
 
 def _migrate_legacy_step_keys(state: dict) -> dict:

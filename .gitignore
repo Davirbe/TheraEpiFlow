@@ -1,0 +1,57 @@
+
+# ── Dados de projeto do usuário ────────────────────────────────
+# Saídas do pipeline: CSV, XLSX, PNG, HTML, pipeline.json.
+# São resultados, não código. Podem ficar grandes.
+projects/
+
+# ── Python ─────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ── Ambientes virtuais ─────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ── Testes e cobertura ─────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ── Jupyter ────────────────────────────────────────────────────
+.ipynb_checkpoints/
+
+# ── Editores e IDEs ────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── Sistema operacional ────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Segredos ───────────────────────────────────────────────────
+.env
+.env.*
+*.key
+*.pem
+
+# ── Logs e temporários ─────────────────────────────────────────
+*.log
+*.tmp
+
+# ── Saidas dos experimentos de caracterizacao ──────────────────
+# PNG, XLSX e report.md gerados por tests/validation/. Sao resultados
+# de execucao, como projects/ — o codigo que os gera fica versionado.
+tests/validation/figures/

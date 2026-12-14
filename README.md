@@ -46,15 +46,6 @@ Immunogenicity (Calis) is only computed for peptides that already passed the bin
 
 Toxicity is screened right after the consensus filter, before clustering. Removing toxic peptides first keeps clusters meaningful and avoids work on candidates that would be discarded anyway.
 
-Past the binder filter, the rest of the pipeline turns a raw hit list into a shortlist a researcher can defend:
-
-- **Cluster, then keep one representative.** Binders that differ by a single anchor residue usually share a TCR footprint, so reporting all of them just pads the list with near-duplicates. `cluster_epitopes` groups by sequence identity and `select_representatives` marks one `★` per cluster (best percentile plus the widest allele coverage). Every analysis downstream runs on that non-redundant `★` set.
-- **Check the variants the candidate must survive.** An epitope is only useful if it is conserved in the strains being targeted. `search_variants` pulls the relevant set (isolates of the same species, or the same protein across related species) and `analyze_conservation` scores how well each `★` holds up. These steps annotate and never silently drop a peptide: conservation comes back as a label and a heatmap, so the judgement call stays with the researcher.
-- **Coverage and model translatability.** `population_coverage` computes, from the IEDB allele-frequency data, what fraction of a population carries an HLA that presents the epitope; `predict_murine` flags which human-selected epitopes would also bind mouse H-2, so a candidate can be tested in a mouse model. Both are qualitative add-ons, not filters.
-- **One table, one report.** `curate_murine` joins each `★` peptide's evidence per track, `integrate_data` stacks every track into a single master table, and `generate_report` turns it into a self-contained offline HTML calculator: the researcher filters, sorts, selects epitopes, and assembles a vaccine construct (linkers, adjuvant, His-tag) with population coverage recomputed live. That HTML plus the master tables are the deliverable.
-
-The order follows one rule throughout: the cheapest and most decisive filters run first (binding intersection, then immunogenicity, then toxicity), and the expensive or purely informational analyses run only on the small `★` set that survives. The whole workflow is validated end to end (see [Validation](#validation)).
-
 ### Per-step module layout
 
 Every step is a Python package under `modules/<step>/`. Larger steps are split by
@@ -142,10 +133,27 @@ If `BLOCKED`, try a phone hotspot to confirm it's the network, then ask your net
 
 ```bash
 conda activate TheraEpiFlow
+
+# List existing projects and open the menu
 python main.py
+
+# Create a new project (asks name and description)
+python main.py --new-project
+
+# Open an interactive REPL session for an existing project
+python main.py --project hpv_study
+
+# Run a specific step in non-interactive mode and exit
+python main.py --project hpv_study --step cluster_epitopes
+
+# Show progress without launching the REPL
+python main.py --project hpv_study --status
+
+# List every project on disk
+python main.py --list
 ```
 
-That opens the menu, and everything runs from there: one key per action, so you rarely type a full command. To watch the whole pipeline run once without configuring anything, type `demo` — it builds a small HPV16 E7 project and runs every step end to end in a couple of minutes. If a step fails it stops there and names the fix, so `demo` doubles as an install check; for anything unexpected see [`TROUBLESHOOTING.md`](TROUBLESHOOTING.md). If you would rather read first, the [interactive tutorial](https://davirbe.github.io/TheraEpiFlow/) walks through the same flow.
+Most of the time you just run `python main.py` and drive everything from two interactive menus.
 
 **Project menu** (shown by `python main.py` with no project open):
 
@@ -155,10 +163,7 @@ That opens the menu, and everything runs from there: one key per action, so you 
 | `n` | create a new project |
 | `e` | edit a project's track configuration |
 | `d` | delete a project |
-| `demo` | run a guided demo (HPV16 E7) through the whole pipeline |
 | `q` | quit |
-
-If you have just installed and want to see the pipeline run without configuring a project, type `demo`. It seeds a small HPV16 E7 project and runs every step end to end in a couple of minutes. If something in the environment is missing it stops at that step and tells you what to fix, so it is also the quickest way to confirm the install works.
 
 **Step menu** (shown once a project is open):
 
@@ -174,17 +179,7 @@ If you have just installed and want to see the pipeline run without configuring 
 | `z` | open the download menu (`.zip` on WSL, `.tar.gz` on Linux) |
 | `q` | quit |
 
-### Scripted / non-interactive use
-
-The same actions are available as flags, for CI or scripting (the interactive menu is the normal path):
-
-```bash
-python main.py --new-project                                # create a project
-python main.py --project hpv_study                          # open the REPL for a project
-python main.py --project hpv_study --step cluster_epitopes  # run one step and exit
-python main.py --project hpv_study --status                 # show progress
-python main.py --list                                       # list every project
-```
+The `python main.py --project NAME --step STEP` form (and `--status`, `--list`, `--new-project`) is for non-interactive or scripted runs.
 
 ## Quick self-test after install
 
@@ -206,22 +201,50 @@ The heavy validation suite (Experiments 1 and 2, about 3 hours wall on a Ryzen 5
 ## How a project is organized
 
 ```
-projects/{project_name}/
-  project_config.json       Shared settings, extended as each step adds its own config
-  pipeline.json             Per-track step states (done, error, pending)
-  data/
-    input/{track_id}/         Reference FASTA + sequence registry
-    intermediate/{track_id}/  Per-step working files (predictions/, consensus/, clusters/,
-                              toxicity/, variants/, conservation/, coverage/, murine/)
-    output/                   MASTER_TABLE_* (xlsx/csv/json) and REPORT_{project}.html
-  downloads/                  Optional archives written by the [z] menu
+projects/
+  {project_name}/
+    project_config.json     Shared settings, extended as each step adds its own config
+    pipeline.json           Per-track step states (done, error, pending)
+    data/
+      input/{track_id}/                       Reference FASTA + sequence registry
+      intermediate/{track_id}/
+        predictions/  PRED_NET_*.csv, PRED_FLURRY_*.csv, audit JSON
+        consensus/    CONSENSUS_*.csv, CONSENSUS_IMMUNOGENIC_*.csv, audit JSON + stage CSVs
+        toxicity/     TOXICITY_ALL_*.csv, TOXICITY_SAFE_*.csv, audit JSON
+        clusters/     CLUSTER_*.csv, CLUSTER_REPR_*.csv (with ★ column), audit JSON + XLSX
+        variants/     VARIANTS_*.fasta (permanent cache), audit JSON
+        conservation/ CONSERVATION_*.csv/.xlsx, CONSERVATION_HEATMAP_*.png, CONSERVATION_MUTATIONS_*.xlsx, audit JSON
+        coverage/     COVERAGE_*.csv/.xlsx, COVERAGE_HIT_CHART_*.png, audit JSON (population_coverage)
+        murine/       MURINE_*.csv, MURINE_AGG_*.csv, CURATE_MURINE_*.csv, audit JSON (predict_murine + curate_murine)
+      output/
+        MASTER_TABLE_FULL_{project}.xlsx    (created by integrate_data, audit-grade)
+        MASTER_TABLE_VIEW_{project}.xlsx    (created by integrate_data, styled VIEW)
+        MASTER_TABLE_VIEW_{project}.csv     (created by integrate_data, portable CSV)
+        MASTER_TABLE_AUDIT_{project}.json   (created by integrate_data)
+        REPORT_{project}.html               (created by generate_report, offline calculator)
+      downloads/
+        {project}_full_{stamp}.tar.gz       (created by the [z] download menu, optional destination)
 ```
 
-Each step writes into its own `intermediate/` subfolder; the exact filenames it produces are listed in that step's `modules/<step>/README.md`. A track is one organism plus one protein. All tracks in a project share the same HLA alleles and pipeline parameters. Track IDs follow `{ORGANISM_LABEL}_{PROTEIN_LABEL}`, for example `HPV16_E6` or `SARS2_S`. Labels are suggested automatically based on standard abbreviations and can be overridden when the project is created.
+A track is one organism plus one protein. All tracks in a project share the same HLA alleles and pipeline parameters. Track IDs follow `{ORGANISM_LABEL}_{PROTEIN_LABEL}`, for example `HPV16_E6` or `SARS2_S`. Labels are suggested automatically based on standard abbreviations and can be overridden when the project is created.
 
 ## Configuration as you go
 
-The CLI never asks for parameters you do not need yet. Each step collects its own settings the first time it runs and saves them to `project_config.json`, so reruns stay deterministic. The defaults are sensible out of the box (27 globally diverse HLA alleles, 2% presentation rank, 0.38 toxicity cutoff, 80% clustering identity, exact-match conservation), and each step's prompt explains its own options. The full set of parameters for a step lives in its `modules/<step>/README.md`.
+The CLI never asks for parameters you do not need yet. Each step collects its own settings the first time it runs and saves them to `project_config.json`, so reruns stay deterministic.
+
+| Stage | Asked at first run |
+|---|---|
+| `--new-project` | Project name and optional description (target host is fixed at Homo sapiens, since HLA-I is human) |
+| `fetch_sequences` | Organism aliases, proteins, labels, input source (UniProt search or local FASTA) |
+| `predict_binding` | HLA alleles (default: 27 globally diverse) and peptide lengths |
+| `consensus_filter` | Presentation percentile threshold (default 2.0%) |
+| `screen_toxicity` | ToxinPred3 cutoff (default 0.38) |
+| `cluster_epitopes` | Identity cutoff (default 80%) and clustering method |
+| `search_variants` | Scope (intraspecific or interspecific), optional host filter, optional family taxid |
+| `analyze_conservation` | Analysis threshold (default 1.0, meaning exact match) |
+| `population_coverage` | Populations to evaluate, plus an optional informational coverage cutoff |
+| `predict_murine` | Murine strain group (`default`, `C57BL/6`, `BALB/c`, `CBA/C3H/AKR`, or `all`) |
+| `integrate_data` | Which columns the report VIEW should contain (default selection, or pick from the catalog) |
 
 ## Implemented steps
 

@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from utils.console import console, confirm, is_interactive_session
+from utils.console import console, is_interactive_session
 from utils.input_validation import validate_local_path
 
 # ── Local-FASTA-first prompt ────────────────────────────────────────────────────
@@ -15,11 +15,15 @@ def _ask_local_fasta_first(track_id: str) -> str | None:
     if not is_interactive_session():
         return None
 
-    use_local = confirm(
-        f"Do you have a local FASTA for {track_id}?", default=False,
-        yes_label="use a local file", no_label="fetch from UniProt",
+    console.print(
+        f"[bold]Do you have a local FASTA for {track_id}?[/bold] "
+        "[dim](else it will be fetched from UniProt)[/dim]"
     )
-    if not use_local:
+    try:
+        answer = input("  Use a local FASTA? [y/N]: ").strip().lower()
+    except EOFError:
+        answer = ""
+    if answer not in {"y", "yes"}:
         return None
 
     try:

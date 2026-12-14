@@ -72,7 +72,6 @@ from rich.text import Text
 from rich import box
 
 from utils.console import console, press_enter_to_continue
-from utils.demo import run_demo
 from utils.download_ui import offer_download_menu
 from utils.project_manager import (
     create_project_interactive,
@@ -394,10 +393,6 @@ def _run_project_menu_loop():
             command_interactive_session(project_name=new_project_name)
             continue
 
-        if raw_input_lower == 'demo':
-            command_run_demo()
-            continue
-
         if raw_input_lower in ('e', 'edit'):
             picked_name = _pick_project_from_menu(all_projects, action_label='edit')
             if picked_name is not None:
@@ -418,14 +413,14 @@ def _run_project_menu_loop():
                 command_interactive_session(project_name=selected_name)
                 continue
             console.print(
-                f'[red]Out of range. Pick 1..{len(all_projects)}, or n / e / d / demo / q.[/red]'
+                f'[red]Out of range. Pick 1..{len(all_projects)}, or n / e / d / q.[/red]'
             )
             press_enter_to_continue()
             continue
 
         console.print(
             f'[red]Unrecognized: "{raw_input_value}". Pick a project number, '
-            f'or use n / e / d / demo / q.[/red]'
+            f'or use n / e / d / q.[/red]'
         )
         press_enter_to_continue()
 
@@ -485,13 +480,11 @@ def _render_project_menu_actions(any_projects: bool):
             r'[cyan]\[n][/cyan]  new   '
             r'[cyan]\[e][/cyan]  edit tracks   '
             r'[cyan]\[d][/cyan]  delete   '
-            r'[cyan]\[demo][/cyan]  guided demo   '
             r'[cyan]\[q][/cyan]  quit'
         )
     else:
         action_lines.append(
             r'[cyan]\[n][/cyan]  new project   '
-            r'[cyan]\[demo][/cyan]  guided demo   '
             r'[cyan]\[q][/cyan]  quit'
         )
     console.print(Panel(
@@ -517,7 +510,7 @@ def _pick_project_from_menu(all_projects: list, action_label: str):
 
     console.print(
         f'\n[bold]Which project do you want to {action_label}?[/bold] '
-        f'[dim](number 1..{len(all_projects)}, [/dim][cyan]\\[Enter][/cyan][dim] cancel)[/dim]'
+        f'[dim](number 1..{len(all_projects)}, Enter to cancel)[/dim]'
     )
     try:
         selection_input = input('  > ').strip()
@@ -1047,16 +1040,6 @@ def _handle_step_failure(
         console.print(f'[dim]Unrecognized option. Try {valid_keys}.[/dim]')
 
 
-def command_run_demo():
-    """Run the guided demo, then open its project so the user can explore the outputs."""
-    project_name = run_demo()
-    if project_name is None:
-        press_enter_to_continue('Press Enter to return to the project menu')
-        return
-    press_enter_to_continue('Press Enter to open the demo project')
-    command_interactive_session(project_name=project_name)
-
-
 # ── Interactive session — main REPL ───────────────────────────────────────────
 
 def command_interactive_session(project_name: str):
@@ -1309,8 +1292,8 @@ def _edit_track_from_menu(project_name: str):
     console.print(listing)
 
     console.print(
-        '\n[bold]Pick a track to edit[/bold] '
-        r'[dim](number or track ID, [/dim][cyan]\[Enter][/cyan][dim] cancel)[/dim]'
+        '\n[bold]Pick a track to edit[/bold] [dim](number or track ID, '
+        'Enter to cancel)[/dim]'
     )
     try:
         selection_input = input('> ').strip()
@@ -1459,8 +1442,7 @@ def _redo_from_step(project_name: str):
 
     console.print(
         '\n[bold]Redo from which step?[/bold] '
-        r'[dim](name or prefix, e.g. "cluster" / "consensus" / "integrate"; [/dim]'
-        r'[cyan]\[Enter][/cyan][dim] cancel)[/dim]'
+        '[dim](name or prefix, e.g. "cluster" / "consensus" / "integrate")[/dim]'
     )
     try:
         step_text = input('  step > ').strip().lower()

@@ -77,7 +77,7 @@ _LOSS_STAGE_DISPLAY_ORDER: list[tuple[str, str]] = [
     ("netmhcpan_survivors",    "Prediction netMHCpan"),
     ("mhcflurry_survivors",    "Prediction MHCflurry"),
     ("consensus_intersection", "Consensus"),
-    ("immunogenic_calis",      "Immunogenicity"),
+    ("immunogenic_calis",      "Immunogenecity"),
     ("toxicity_safe",          "Toxicity"),
     ("cluster_reps_star",      "Representatives of the clusters"),
 ]
@@ -102,14 +102,6 @@ _TRACK_STEP_ORDER: list[str] = [
     "curate_murine",
 ]
 _GLOBAL_STEPS: set[str] = {"integrate_data", "generate_report"}
-
-# Shared y-axis ceilings for the timing charts. Every per-step chart shows one
-# track's time per run (the tr1 single panel and each tr3 Prediction panel), so
-# they share one scale across both organisms; 125 s fits the tallest panel (the
-# first run, which pays the one-time MHCFlurry model load). Only the tr3
-# total-time chart sums all three tracks, so it gets the taller axis (~270 s).
-PER_STEP_TIME_Y_MAX = 125
-TR3_TOTAL_TIME_Y_MAX = 280
 
 # Fixed colour per pipeline step so the same step is always the same colour
 # across every chart that renders timings (tr1 single-panel, tr3 multi-panel,
@@ -230,8 +222,7 @@ def plot_loss_by_stage(replicates: list[dict], preset_key: str, out_path: Path) 
     plt.close(fig)
 
 
-def plot_time_by_stage(replicates: list[dict], preset_key: str, out_path: Path,
-                       y_max: float | None = None) -> None:
+def plot_time_by_stage(replicates: list[dict], preset_key: str, out_path: Path) -> None:
     """Stacked bar of per-step wall time per replicate.
 
     - Single-track presets (tr1): one panel, all steps including globals stacked.
@@ -239,21 +230,14 @@ def plot_time_by_stage(replicates: list[dict], preset_key: str, out_path: Path,
       `Prediction 1/2/3`. Global steps are excluded from these panels (they run
       once per replicate, not per track) and noted in a footnote below the
       figure to avoid misleading the reader.
-
-    `y_max`, when given, fixes the y-axis ceiling so charts of the same family
-    (all tr1, or all tr3) are directly comparable across organisms.
     """
     # Collect per-(rep, track, step) seconds AND track-list ordering.
-    # Restrict to the steps of the current pipeline so the legend stays accurate.
-    known_steps = set(_TRACK_STEP_ORDER) | _GLOBAL_STEPS
     long_rows: list[dict] = []
     track_ids_seen: list[str] = []
     track_seen_set: set[str] = set()
     for record in replicates:
         for step_record in record["timings"].get("steps", []):
             step_name = step_record["step_name"]
-            if step_name not in known_steps:
-                continue
             for run in step_record.get("runs", []):
                 if run.get("elapsed_seconds") is None:
                     continue
@@ -300,8 +284,6 @@ def plot_time_by_stage(replicates: list[dict], preset_key: str, out_path: Path,
         )
         ax.set_xlabel("replicate", fontweight="bold")
         ax.set_ylabel("seconds",   fontweight="bold")
-        if y_max is not None:
-            ax.set_ylim(0, y_max)
         for tick in ax.get_xticklabels():
             tick.set_rotation(0)
         ax.legend(loc="center left", bbox_to_anchor=(1.0, 0.5), fontsize=8, title="step")
@@ -335,8 +317,6 @@ def plot_time_by_stage(replicates: list[dict], preset_key: str, out_path: Path,
         ax.set_title(f"Prediction {subplot_idx + 1}", fontweight="bold")
         ax.set_xlabel("replicate", fontweight="bold")
         ax.set_ylabel("seconds" if subplot_idx == 0 else "", fontweight="bold" if subplot_idx == 0 else "normal")
-        if y_max is not None:
-            ax.set_ylim(0, y_max)
         for tick in ax.get_xticklabels():
             tick.set_rotation(0)
         if subplot_idx == 0:
@@ -438,19 +418,8 @@ def plot_venn_consensus(replicates: list[dict], preset_key: str, out_path: Path)
     flurry_sizes:     list[int] = []
     intersection_sizes: list[int] = []
 
-    # Average only over successful replicates. A track that produced zero star
-    # representatives is either an IEDB failure (raw==0) or the r09 anomaly
-    # (raw>0 but the consensus intersection collapsed to 0); including those
-    # records would pull the averaged set sizes away from the deterministic
-    # per-run value. The funnel and consistency-matrix charts apply the same cut.
-    total_observations = 0
-    successful_observations = 0
     for record in replicates:
         for track_payload in record["metrics"].get("tracks", {}).values():
-            total_observations += 1
-            if track_payload.get("stage_counts", {}).get("cluster_reps_star", 0) == 0:
-                continue
-            successful_observations += 1
             stages = track_payload.get("stages", {})
             net    = set(stages.get("netmhcpan_survivors", []))
             flurry = set(stages.get("mhcflurry_survivors", []))
@@ -519,72 +488,7 @@ def plot_venn_consensus(replicates: list[dict], preset_key: str, out_path: Path)
         Patch(facecolor=color_consensus, edgecolor="none", alpha=0.55, label=f"Consensus: {mean_consensus:.1f}"),
     ]
     ax.legend(handles=legend_handles, loc="lower center", bbox_to_anchor=(0.5, -0.05), ncol=3, fontsize=9)
-    ax.set_title(
-        f"Consensus funnel ({preset_key}) "
-        f"[n={successful_observations}/{total_observations} successful]"
-    )
-    fig.tight_layout()
-    fig.savefig(out_path, bbox_inches="tight")
-    plt.close(fig)
-
-
-def plot_total_time_by_replicate(replicates: list[dict], preset_key: str, out_path: Path,
-                                 y_max: float = 280) -> None:
-    """Total wall time per replicate as a single stacked bar (all tracks + globals).
-
-    Complements `plot_time_by_stage`. For multi-track presets that chart splits
-    one panel per track (each ~70-90s) and drops the global steps, so no single
-    bar ever reaches the replicate's true total. Here every step of every track
-    plus the global steps stack into one bar per replicate, so the bar height
-    equals `total_elapsed_seconds` and matches the timing table. A shared `y_max`
-    lets a 1-track preset (~75s) and a 3-track preset (~216-270s) be read on the
-    same scale. Failed replicates stay visible as short bars.
-    """
-    # Restrict to the steps of the current pipeline so the legend stays accurate.
-    known_steps = set(_TRACK_STEP_ORDER) | _GLOBAL_STEPS
-
-    long_rows: list[dict] = []
-    for record in replicates:
-        for step_record in record["timings"].get("steps", []):
-            step_name = step_record["step_name"]
-            if step_name not in known_steps:
-                continue
-            for run in step_record.get("runs", []):
-                if run.get("elapsed_seconds") is None:
-                    continue
-                long_rows.append({
-                    "rep":     record["rep_label"],
-                    "step":    step_name,
-                    "seconds": float(run["elapsed_seconds"]),
-                })
-    if not long_rows:
-        return
-
-    df = pd.DataFrame(long_rows)
-
-    def _ordered_columns(columns: list[str]) -> list[str]:
-        registry_then_globals = _TRACK_STEP_ORDER + ["integrate_data", "generate_report"]
-        ordered = [s for s in registry_then_globals if s in columns]
-        leftover = [s for s in columns if s not in ordered]
-        return ordered + leftover
-
-    pivot = df.pivot_table(index="rep", columns="step", values="seconds", aggfunc="sum", fill_value=0)
-    pivot = pivot.reindex(sorted(pivot.index))
-    pivot = pivot.reindex(columns=_ordered_columns(list(pivot.columns)))
-
-    fig, ax = plt.subplots(figsize=(11, 5))
-    pivot.plot.bar(
-        stacked=True, ax=ax,
-        color=[_STEP_COLOR_MAP.get(step_name, "#cccccc") for step_name in pivot.columns],
-        width=0.85,
-    )
-    ax.set_xlabel("replicate",     fontweight="bold")
-    ax.set_ylabel("total seconds", fontweight="bold")
-    ax.set_ylim(0, y_max)
-    for tick in ax.get_xticklabels():
-        tick.set_rotation(0)
-    ax.set_title(f"Total wall time per replicate ({preset_key})", fontweight="bold")
-    ax.legend(loc="center left", bbox_to_anchor=(1.0, 0.5), fontsize=8, title="step")
+    ax.set_title(f"Consensus funnel — {preset_key}")
     fig.tight_layout()
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
@@ -777,35 +681,18 @@ def plot_neg_control_comparison(exp2_root: Path, figures_root: Path) -> None:
 
 # ── Orchestrator ──────────────────────────────────────────────────────────────
 
-def _is_multi_track(replicates: list[dict]) -> bool:
-    """True when a preset runs more than one track (tr3 vs tr1)."""
-    for record in replicates:
-        tracks = record["metrics"].get("tracks", {})
-        if tracks:
-            return len(tracks) > 1
-    return False
-
-
 def render_exp1(exp1_root: Path, figures_root: Path) -> None:
     if not exp1_root.exists():
         return
     _ensure_dir(figures_root)
     preset_dirs = [d for d in exp1_root.iterdir() if d.is_dir() and d.name != "_adhoc"]
-
     for preset_dir in preset_dirs:
         preset_key = preset_dir.name
         replicates = _load_replicate_jsons(exp1_root, preset_key)
         if not replicates:
             continue
-        is_multi = _is_multi_track(replicates)
-        # The per-step charts all show one track's time per run (the tr1 single
-        # panel and each tr3 Prediction panel), so they share one scale across
-        # both organisms. The total-time chart sums one track for tr1 (same
-        # scale) but all three tracks for tr3, so tr3 alone gets the taller axis.
-        total_y_max = TR3_TOTAL_TIME_Y_MAX if is_multi else PER_STEP_TIME_Y_MAX
         plot_loss_by_stage(replicates,         preset_key, figures_root / f"exp1_loss_by_stage_{preset_key}.png")
-        plot_time_by_stage(replicates,         preset_key, figures_root / f"exp1_time_by_stage_{preset_key}.png", y_max=PER_STEP_TIME_Y_MAX)
-        plot_total_time_by_replicate(replicates, preset_key, figures_root / f"exp1_time_total_{preset_key}.png", y_max=total_y_max)
+        plot_time_by_stage(replicates,         preset_key, figures_root / f"exp1_time_by_stage_{preset_key}.png")
         plot_consistency_matrix(replicates,    preset_key, figures_root / f"exp1_consistency_matrix_{preset_key}.png")
         plot_venn_consensus(replicates,        preset_key, figures_root / f"exp1_venn_{preset_key}.png")
     plot_time_tr1_vs_tr3(exp1_root, figures_root)
