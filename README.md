@@ -82,6 +82,8 @@ conda activate TheraEpiFlow
 
 `setup.sh` is self-contained: locates (or installs) conda, creates the `TheraEpiFlow` environment from `environment.yml` with Python 3.10, Biopython, MHCFlurry 2.0, ToxinPred3, scikit-learn 1.2.2, NetworkX, Rich, Pandas, matplotlib + seaborn (for heatmap/hit-chart PNGs), Jinja2, and the rest of the stack, then downloads MHCFlurry presentation models. Re-running `setup.sh` on an existing checkout updates the env in place (`conda env update --prune`).
 
+Before reporting success, `setup.sh` imports the whole dependency stack and the step registry, and exits non-zero if anything is missing — so "Setup complete!" means the environment was actually checked, not just built. If you already have conda installed somewhere unusual, point setup at it with `export CONDA_PATH=/path/to/conda-root` before running.
+
 ### Known constraints (do not bump these pins lightly)
 
 Three packages are pinned to exact versions because newer releases break the rest of the stack:
@@ -121,10 +123,10 @@ conda activate TheraEpiFlow && pip install 'setuptools<81'
 
 **NetMHCpan times out / `predict_binding` hangs**
 
-The pipeline talks to IEDB's classic API (`tools-cluster-interface.iedb.org`) over plain HTTP (port 80), the only outbound network dependency. If your network blocks it (university and corporate firewalls are common offenders), `predict_binding` will time out at 120 s. Diagnose with:
+The pipeline talks to IEDB's classic API (`tools-cluster-interface.iedb.org`) over HTTPS (port 443), the only outbound network dependency besides UniProt. If your network blocks it, `predict_binding` will time out at 120 s. Diagnose with:
 
 ```bash
-timeout 10 bash -c 'cat < /dev/tcp/tools-cluster-interface.iedb.org/80' && echo OK || echo BLOCKED
+timeout 10 bash -c 'cat < /dev/tcp/tools-cluster-interface.iedb.org/443' && echo OK || echo BLOCKED
 ```
 
 If `BLOCKED`, try a phone hotspot to confirm it's the network, then ask your network admin to whitelist `tools-cluster-interface.iedb.org`. MHCFlurry, Calis 2013, clustering, conservation, and coverage all run locally; only NetMHCpan needs IEDB.

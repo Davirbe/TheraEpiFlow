@@ -10,7 +10,15 @@ Run with:
 
 import sys
 import json
+from pathlib import Path
+
 import requests
+
+# Tests 7 and 8 import from modules/, so the repo root must be importable
+# regardless of the directory this script is invoked from.
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 # ── Test sequences ────────────────────────────────────────────────────────────
 TEST_PEPTIDES  = ["SLYNTVATLY", "GILGFVFTL", "NLVPMVATV"]
@@ -60,8 +68,22 @@ def test_entrez():
 # ── 2. IEDB MHC-I Prediction API ─────────────────────────────────────────────
 
 def test_iedb_mhci():
+    """Calls the exact endpoint predict_binding uses.
+
+    The URL is imported rather than retyped so this test can never drift from
+    the pipeline: if the endpoint or its scheme changes, the test follows. A
+    hardcoded copy here once hid a real failure, because the test used HTTPS
+    while the pipeline still used plain HTTP on port 80 — so a firewall that
+    blocked port 80 let the test pass and the pipeline hang.
+    """
     section("2. IEDB MHC-I Prediction API")
-    url = "https://tools-cluster-interface.iedb.org/tools_api/mhci/"
+    try:
+        from modules.predict_binding.core import IEDB_MHCI_URL as url
+    except Exception as e:
+        fail(f"Could not import the endpoint from predict_binding: {e}")
+        return False
+
+    info(f"Endpoint: {url}")
     payload = {
         "method":        "recommended",
         "sequence_text": TEST_PEPTIDES[0],
@@ -85,60 +107,6 @@ def test_iedb_mhci():
 
     except Exception as e:
         fail(f"IEDB MHC-I API error: {e}")
-        return False
-
-
-# ── 3. IEDB Cluster API ───────────────────────────────────────────────────────
-
-def test_iedb_cluster():
-    section("3. IEDB Cluster API")
-    url = "https://tools-cluster-interface.iedb.org/tools_api/cluster/"
-    peptide_text = "\n".join(TEST_PEPTIDES)
-    payload = {
-        "peptides": peptide_text,
-        "cutoff":   "0.9",
-    }
-    try:
-        response = requests.post(url, data=payload, timeout=30)
-        ok(f"Status: {response.status_code}")
-
-        if response.status_code == 200:
-            lines = response.text.strip().split("\n")
-            ok(f"Lines returned: {len(lines)}")
-            info(f"Header: {lines[0]}")
-            if len(lines) > 1:
-                info(f"First result: {lines[1]}")
-        else:
-            fail(f"Unexpected status: {response.status_code}")
-            info(f"Response: {response.text[:300]}")
-        return response.status_code == 200
-
-    except Exception as e:
-        fail(f"IEDB Cluster API error: {e}")
-        return False
-
-
-# ── 4. IEDB Conservancy API ───────────────────────────────────────────────────
-
-def test_iedb_conservancy():
-    section("4. IEDB Conservancy API")
-    url = "https://tools-cluster-interface.iedb.org/tools_api/conservancy/"
-
-    # Minimal test: epitope against a mock reference sequence
-    test_fasta = ">seq1\nSLYNTVATLYGILGFVFTLNLVPMVATV\n"
-    payload = {
-        "query_sequence":      TEST_PEPTIDES[0],
-        "reference_sequences": test_fasta,
-        "similarity_threshold": 1.0,
-    }
-    try:
-        response = requests.post(url, data=payload, timeout=30)
-        ok(f"Status: {response.status_code}")
-        info(f"Response preview: {response.text[:300]}")
-        return response.status_code == 200
-
-    except Exception as e:
-        fail(f"IEDB Conservancy API error: {e}")
         return False
 
 
@@ -168,89 +136,108 @@ def test_mhcflurry():
         return False
 
 
-# ── 6. NetMHCpan ─────────────────────────────────────────────────────────────
+# ── 7. ToxinPred3 ─────────────────────────────────────────────────────────────
 
-def test_netmhcpan():
-    section("6. NetMHCpan 4.1")
-    import subprocess
+def test_toxinpred3():
+    """Checks what screen_toxicity actually uses: the bundled model.pkl.
+
+    The step never shells out to a CLI — it loads
+    toxinpred3/model/toxinpred3.0_model.pkl with joblib and scores in memory
+    (Model 1: Extra Trees over AAC+DPC). So the only thing worth testing is
+    that the pickle is present and deserializes under the pinned sklearn.
+    """
+    section("7. ToxinPred3")
+
     try:
-        result = subprocess.run(
-            ["netMHCpan", "-h"],
-            capture_output=True, text=True, timeout=10
-        )
-        if result.returncode == 0 or "Usage" in result.stdout + result.stderr:
-            ok("netMHCpan found and responsive")
-            info(f"Version info: {(result.stdout + result.stderr)[:200]}")
-            return True
-        else:
-            fail("netMHCpan returned unexpected output")
-            return False
-
-    except FileNotFoundError:
-        fail("netMHCpan not found in PATH")
-        info("Download from: https://services.healthtech.dtu.dk/services/NetMHCpan-4.1/")
-        info("Requires academic registration and manual installation")
-        return False
+        from modules.screen_toxicity import _get_model_path
     except Exception as e:
-        fail(f"netMHCpan error: {e}")
+        fail(f"Could not import screen_toxicity: {e}")
         return False
 
-
-# ── 7. ToxinPred2 ─────────────────────────────────────────────────────────────
-
-def test_toxinpred2():
-    section("7. ToxinPred2")
-    import subprocess
-
-    # Try as CLI tool
-    for cmd in ["toxinpred2", "toxinpred2.py", "python -m toxinpred2"]:
-        try:
-            result = subprocess.run(
-                cmd.split() + ["--help"],
-                capture_output=True, text=True, timeout=10
-            )
-            if result.returncode == 0 or "usage" in (result.stdout + result.stderr).lower():
-                ok(f"ToxinPred2 found via: {cmd}")
-                return True
-        except FileNotFoundError:
-            continue
-
-    # Try as Python module
     try:
-        import toxinpred2
-        ok("ToxinPred2 available as Python module")
-        return True
-    except ImportError:
-        pass
+        model_path = _get_model_path()
+    except Exception as e:
+        fail(f"ToxinPred3 package not found: {e}")
+        info("  pip install 'toxinpred3>=1.4'")
+        return False
 
-    fail("ToxinPred2 not found")
-    info("Options:")
-    info("  pip install toxinpred2")
-    info("  Or download from: https://webs.iiitd.edu.in/raghava/toxinpred2/")
-    return False
+    if not model_path.is_file():
+        fail(f"ToxinPred3 model file missing: {model_path}")
+        info("  Reinstall the package: pip install --force-reinstall 'toxinpred3>=1.4'")
+        return False
+
+    ok(f"Model file found: {model_path.name}")
+
+    # Deserialization is the real failure mode: the pickle was trained under
+    # scikit-learn 1.2.2 and a different version raises or warns here.
+    try:
+        import joblib
+        classifier = joblib.load(str(model_path))
+        ok(f"Model deserialized: {type(classifier).__name__}")
+    except Exception as e:
+        fail(f"Model failed to load: {e}")
+        info("  scikit-learn must be exactly 1.2.2 for this pickle.")
+        return False
+
+    # Score one peptide end-to-end, so a broken feature encoder is caught here
+    # rather than mid-pipeline.
+    try:
+        from modules.screen_toxicity import _predict
+        scores, ppv = _predict([TEST_PEPTIDES[0]], model_path)
+        ok(f"Scored {TEST_PEPTIDES[0]}: score={scores[0]:.4f}, PPV={ppv[0]:.4f}")
+        return True
+    except Exception as e:
+        fail(f"Scoring failed: {e}")
+        return False
 
 
 # ── 8. Population Coverage (pickle) ──────────────────────────────────────────
 
 def test_population_coverage():
+    """Loads the vendored allele-frequency pickle the way the step does.
+
+    The file is versioned inside the repo at
+    modules/population_coverage/data/population_genotype_map.p — there is no
+    'existing_scripts' directory and no separate package to import.
+    """
     section("8. Population Coverage Pickle")
+
     try:
-        import sys
-        from pathlib import Path
-        pickle_dir = Path("existing_scripts/population_coverage_pickle")
-        sys.path.insert(0, str(pickle_dir.parent))
-
-        from population_coverage_pickle import population_coverage, country_ethnicity
-        ok("Pickle loaded successfully")
-        ok(f"Populations available: {len(population_coverage)}")
-        sample_keys = list(population_coverage.keys())[:3]
-        info(f"Sample populations: {sample_keys}")
-        return True
-
+        from modules.population_coverage.core import (
+            _DB_PATH,
+            _list_available_populations,
+            _load_population_database,
+        )
     except Exception as e:
-        fail(f"Population coverage pickle error: {e}")
-        info("Check existing_scripts/population_coverage_pickle/__init__.py")
+        fail(f"Could not import population_coverage.core: {e}")
         return False
+
+    if not _DB_PATH.is_file():
+        fail(f"Allele-frequency database missing: {_DB_PATH}")
+        info("  It is versioned in the repo — check that the clone is complete.")
+        return False
+
+    size_mb = _DB_PATH.stat().st_size / (1024 * 1024)
+    ok(f"Database found: {_DB_PATH.name} ({size_mb:.1f} MB)")
+
+    try:
+        population_db = _load_population_database()
+    except Exception as e:
+        fail(f"Pickle failed to load: {e}")
+        return False
+
+    populations = _list_available_populations(population_db)
+    if not populations:
+        fail("Pickle loaded but holds no MHC class I populations")
+        return False
+
+    ok(f"Loaded: {len(populations)} class I populations")
+    info(f"Sample populations: {populations[:3]}")
+    if "World" not in populations:
+        fail("'World' population missing — it is the pipeline default")
+        return False
+    ok("'World' present (the default population)")
+    return True
 
 
 # ── Main ──────────────────────────────────────────────────────────────────────
@@ -263,11 +250,8 @@ def main():
     results = {
         "Biopython Entrez":         test_entrez(),
         "IEDB MHC-I API":           test_iedb_mhci(),
-        "IEDB Cluster API":         test_iedb_cluster(),
-        "IEDB Conservancy API":     test_iedb_conservancy(),
         "MHCFlurry":                test_mhcflurry(),
-        "NetMHCpan":                test_netmhcpan(),
-        "ToxinPred2":               test_toxinpred2(),
+        "ToxinPred3":               test_toxinpred3(),
         "Population Coverage":      test_population_coverage(),
     }
 
@@ -281,12 +265,21 @@ def main():
 
     print()
     if all_pass:
-        print("  All tests passed — pipeline ready to build.")
-    else:
-        failed = [n for n, p in results.items() if not p]
-        print(f"  {len(failed)} dependency/dependencies need attention before proceeding.")
+        print("  All tests passed — every external dependency is reachable.")
+        print()
+        return 0
+
+    failed = [n for n, p in results.items() if not p]
+    print(f"  {len(failed)} of {len(results)} checks failed: {', '.join(failed)}")
     print()
+    print("  See TROUBLESHOOTING.md. Both IEDB and UniProt are reached over")
+    print("  HTTPS, so a network that blocks outbound 443 breaks every remote")
+    print("  check at once, while the local ones keep passing.")
+    print()
+    return 1
 
 
 if __name__ == "__main__":
-    main()
+    # Exit code must reflect the result: this script is the first diagnostic a
+    # new user runs, and returning 0 on failure makes a broken install look fine.
+    sys.exit(main())

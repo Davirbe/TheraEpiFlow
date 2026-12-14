@@ -35,7 +35,7 @@ from utils.fasta_utils import generate_peptides
 from utils.output_capture import capture_fd_output
 from utils.retry_helpers import retry_network_call
 
-IEDB_MHCI_URL = 'http://tools-cluster-interface.iedb.org/tools_api/mhci/'
+IEDB_MHCI_URL = 'https://tools-cluster-interface.iedb.org/tools_api/mhci/'
 
 # The IEDB classic API is a synchronous POST to a shared public cluster. A short
 # timeout makes an oversized/stuck request fail fast (and with an actionable
@@ -95,7 +95,7 @@ def _run_netmhcpan_iedb_silent(
                 f"  1. Allele format: IEDB expects IMGT like 'HLA-A*02:01'. "
                 f"First allele in your list: '{first_allele}'.\n"
                 f"  2. Network block: your network may not reach "
-                f"tools-cluster-interface.iedb.org on port 80. Test from a hotspot.\n"
+                f"tools-cluster-interface.iedb.org. Test from a hotspot.\n"
                 f"  3. Request size: {len(hla_alleles)} alleles × {len(peptide_lengths)} "
                 f"length(s) over {sum(len(r.seq) for r in sequence_records)} aa. "
                 f"Try a shorter protein or fewer alleles."

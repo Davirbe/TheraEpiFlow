@@ -13,13 +13,16 @@ suite's IEDB query module raises `ModuleNotFoundError: requests`, or the
 IEDB call never connects.
 
 **Cause.** The `requests` library was missing in the active environment, or
-the user installed dependencies into the wrong conda env. Note the two
-external services use different schemes by design: the **IEDB classic API**
-(NetMHCpan + Calis immunogenicity) is reached over plain **`http://` on port
-80** (`tools-cluster-interface.iedb.org`), while **UniProt** uses
-**`https://`** (`rest.uniprot.org`). A firewall that blocks outbound port 80
-breaks IEDB even when HTTPS works; the README's Troubleshooting section has a
-one-line `/dev/tcp` test for this.
+the user installed dependencies into the wrong conda env. Both external
+services are reached over **`https://`**: the **IEDB classic API**
+(`tools-cluster-interface.iedb.org`, NetMHCpan predictions) and **UniProt**
+(`rest.uniprot.org`, sequence fetches).
+
+> **Changed since this issue was first reported.** The IEDB call used to go
+> over plain `http://` on port 80, so a firewall that allowed HTTPS and blocked
+> port 80 broke predictions while everything else worked. The pipeline now uses
+> HTTPS for both services, which removes that failure mode. The endpoint is
+> defined once, in `modules/predict_binding/core.py` (`IEDB_MHCI_URL`).
 
 **Workaround.**
 ```bash
@@ -55,8 +58,11 @@ exec bash
 exec zsh
 ```
 
-**Permanent fix on the roadmap.** `setup.sh` should detect `$SHELL` and
-invoke the corresponding `conda init <shell>` automatically.
+**Fixed.** `setup.sh` now reads `$SHELL` and runs the matching
+`conda init <shell>` (bash, zsh, fish, tcsh, xonsh), falling back to bash with
+a printed warning for anything else. The workaround above is still the cure if
+you installed conda before this change, or if your login shell differs from the
+one you run the tool in.
 
 ---
 
@@ -67,9 +73,10 @@ or via Homebrew, but `setup.sh` still installed Miniconda into
 `~/miniconda3/`. Now `which conda` resolves to the new install and the
 old envs are invisible.
 
-**Cause.** `setup.sh` looks for conda in four paths (`$PATH`,
-`~/miniconda3`, `~/anaconda3`, `/opt/conda`) but not in the additional
-locations Anaconda/Homebrew use.
+**Cause.** `setup.sh` used to look in four paths only (`$PATH`,
+`~/miniconda3`, `~/anaconda3`, `/opt/conda`), missing the locations Anaconda
+and Homebrew use — and it ignored `$CONDA_PATH`, so the workaround below did
+nothing.
 
 **Workaround.** Tell setup explicitly where conda lives:
 ```bash
@@ -77,9 +84,10 @@ export CONDA_PATH=/opt/anaconda3   # or /usr/local/Caskroom/miniconda/base
 bash setup.sh
 ```
 
-**Permanent fix on the roadmap.** `setup.sh` should first try
-`which conda` and fall back to the hard-coded paths only when that
-returns nothing.
+**Fixed.** `$CONDA_PATH` is now the first candidate `setup.sh` checks, so the
+workaround above works as documented. The search also covers `~/miniforge3`,
+`/opt/anaconda3`, `/opt/miniconda3` and both Homebrew Caskroom paths, and the
+script prints which conda it picked.
 
 ---
 
