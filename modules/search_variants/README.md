@@ -9,7 +9,7 @@ Queries UniProt for proteins related to each track's reference sequence. Two sea
 | Scope | Query strategy | Typical use |
 |---|---|---|
 | Intraspecific | `taxonomy_id:{tax_id} AND protein_name:"{name}"` | Strains and isolates of the same species, e.g. different HPV16 submissions or SARS-CoV-2 variants |
-| Interspecific | `protein_name:"{name}"` ± optional host filter | Same protein across related species, e.g. E5 from HPV16, HPV18, HPV31 infecting Homo sapiens |
+| Interspecific | `protein_name:"{name}"` ± optional host filter, then the reference's own `tax_id` removed | Same protein across related species, e.g. E5 from HPV18, HPV31, HPV33 compared against an HPV16 reference |
 
 The scope and optional host filter are asked interactively once per track and saved to `project_config.json["tracks"][track_id]` for reproducibility.
 
@@ -32,14 +32,15 @@ After the raw UniProt results come back:
 
 1. **Polyprotein slicing (gated):** only when the track needs it (the reference was itself sliced out of a polyprotein, or the user supplied a local FASTA). Each candidate that carries a Chain feature matching the protein name is sliced down to that mature chain, so identity is computed chain-vs-chain. Clean single-protein UniProt tracks skip this entirely (no `ft_chain` request).
 2. **Reference exclusion:** removes any accession that `fetch_sequences` already fetched (reads the registry JSON).
-3. **Identity + advisory flags (no exclusion):** pairwise identity is computed for every candidate and shown in the table, but it never excludes. Two advisory flags are set so the user decides during selection (intraspecific conservation *wants* the near-identical isolates):
+3. **Own-genotype exclusion (interspecific only):** removes every candidate sharing the reference's `tax_id`. Excluding the reference *accession* is not enough, because the interspecific query asks UniProt for the whole family and gets back the other isolates of the reference's own organism — different accessions, same organism. Those used to survive step 2, win their genotype bucket at ~100% identity, and make every epitope look conserved against its own genotype ("HPV16 E7 conserved with HPV16"). Intraspecific searches keep them: comparing isolates of one organism is their whole purpose. The count is recorded in the audit as `self_genotype_excluded`.
+4. **Identity + advisory flags (no exclusion):** pairwise identity is computed for every candidate and shown in the table, but it never excludes. Two advisory flags are set so the user decides during selection (intraspecific conservation *wants* the near-identical isolates):
    - `possibly_unrelated`: identity `< VARIANTS_UNRELATED_IDENTITY_PERCENT` (30%, Rost 1999 twilight zone).
    - `near_identical`: identity `≥ VARIANTS_NEAR_IDENTICAL_PERCENT` (99%).
    - `uncut_polyprotein`: slicing was expected but no Chain matched and the sequence is > 1.5× the reference length (likely an unmatched polyprotein name).
-4. **Exact-duplicate collapse:** byte-identical sequences (the same sliced chain re-deposited under different accessions) collapse to one row, preferring the reviewed (Swiss-Prot) copy.
-5. **Identity sort:** remaining candidates are sorted descending by identity to the reference.
-6. **Interactive selection:** table displayed; user selects by index range (e.g. `1,3,5-8`, `all`, `none`). For interspecific scope the user can switch to a per-genotype grouped view (one best representative per genotype, so other types aren't buried under the reference's own isolates). Non-interactive mode selects all.
-7. **Lenient revalidation:** only rejects empty sequences or those composed entirely of ambiguous residues (X/B/Z/U/O). Short sequences (< 50 aa) are kept with a warning (valid for conservation, not for binding prediction).
+5. **Exact-duplicate collapse:** byte-identical sequences (the same sliced chain re-deposited under different accessions) collapse to one row, preferring the reviewed (Swiss-Prot) copy.
+6. **Identity sort:** remaining candidates are sorted descending by identity to the reference.
+7. **Interactive selection:** table displayed; user selects by index range (e.g. `1,3,5-8`, `all`, `none`). For interspecific scope the user can switch to a per-genotype grouped view (one best representative per genotype, so other types aren't buried under the reference's own isolates). Non-interactive mode selects all.
+8. **Lenient revalidation:** only rejects empty sequences or those composed entirely of ambiguous residues (X/B/Z/U/O). Short sequences (< 50 aa) are kept with a warning (valid for conservation, not for binding prediction).
 
 ## Cache behaviour
 
@@ -56,7 +57,7 @@ The FASTA is **permanent**. When the file already exists the step asks whether t
 |---|---|
 | `variants/VARIANTS_{track_id}.fasta` | Multi-FASTA of selected variant sequences, the input for `analyze_conservation`. |
 | `variants/VARIANTS_VIEW_{track_id}.csv` | Slim per-step view, one row per selected variant: `accession, organism, protein, length, identity_to_seed`. |
-| `variants/VARIANTS_AUDIT_{track_id}.json` | Scope, host filter, counts, selected accessions. |
+| `variants/VARIANTS_AUDIT_{track_id}.json` | Scope, host filter, counts, selected accessions, `reference_excluded` and `self_genotype_excluded`. |
 
 An empty FASTA is written (with a note in the audit) when no variants are found after filtering, so downstream steps can always expect the file to exist.
 

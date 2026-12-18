@@ -19,8 +19,10 @@ Researchers and collaborators don't always have Python set up; they want to open
 
 ## In-browser flow
 
-1. **Filter bar:** Organism, Protein, Conservation, and free-text peptide search.
+1. **Filter bar:** Protein, Organism, a Flag group (`★ <0.5` for strong binders, `conserved`, `non-toxic`) and free-text peptide search.
 2. **Table:** sortable, with hover tooltips on Conservation / HLA / Murine cells and pill colors for label columns and coverage bands. Click a row to add or remove it from the construct selection; selected rows are highlighted and the sidebar updates live.
+
+   Its columns are the eight fixed ones (Prot, Org., Sequence, Cob.%, MP, HLA, MHC 🐭, add) **plus one per optional column the project ticked in `integrate_data`**, read from each epitope's `optional` key. `toxinpred3_label` renders as a red/green pill, booleans as yes/no, anything else as plain text; sorting works on all of them. Nothing in this template names a specific annotation, so the next one needs no edit here.
 3. **Coverage map:** organism × protein distribution heatmap, always visible in the sidebar. Each cell shows how many selected epitopes cover that organism-protein pair. Sub-labels (`missing` / `1 ep.` / `N ep.`) and a per-organism totals column (`covered / total proteins`) update on every selection change.
 4. **Population coverage:** scrollable table below the coverage map; cumulative diploid coverage per population (from `project_config`) computed as `1 − Π(1 − f_i)` over the union of `alleles_united`. Updates live with the selection.
 5. **Construct builder:** three configurable inputs:
@@ -29,7 +31,7 @@ Researchers and collaborators don't always have Python set up; they want to open
    - **Tag** (editable, default `HHHHHH`): his-tag or other purification tag, same N/C/Off toggle.
    Live chip-rendered preview shows every part of the construct colour-coded (epitope / linker / tag / adjuvant). Size bar shows total length in aa and nt plus a breakdown by component.
 6. **Export:** three buttons.
-   - `.tsv`: selected epitopes with all annotation columns, UTF-8 BOM, tab-separated.
+   - `.tsv`: selected epitopes with the base columns (identity, best percentile, HLA, per-population coverage, murine, conservation) plus every optional column present in the payload, UTF-8 BOM, tab-separated.
    - `.fasta`: one FASTA record per selected epitope plus, when a non-empty construct exists, the full vaccine construct sequence.
    - `.matrix`: allele × population HLA frequency matrix (sparse) for the alleles bound by the selected epitopes.
 

@@ -1,6 +1,6 @@
 # cluster_epitopes
 
-Groups safe (non-toxic) epitopes into sequence-similarity clusters using pairwise global alignment and NetworkX graph algorithms.
+Groups the screened epitopes into sequence-similarity clusters using pairwise global alignment and NetworkX graph algorithms. Every peptide that reached this point is clustered, `Toxin`-labelled ones included — see Input.
 
 ## What it does
 
@@ -14,7 +14,7 @@ Three clustering methods are available:
 | `single_linkage` | Connected components of the threshold graph. Peptide A and C join the same cluster if B is similar to both, even if A and C are not directly similar. | IEDB-compatible results; most permissive. |
 | `clique` | Each peptide is assigned to the largest maximal clique it belongs to. Every member must be pairwise similar above the threshold. | Strictest: guarantees all members are mutually similar; may over-fragment large groups. |
 
-**Default identity threshold: 80% (0.8).** This value is locked as the project default after first setup.
+**Default identity threshold: 80% (0.8)**, from `config.CLUSTER_IDENTITY_CUTOFF` (read by `prompts.py`). Asked once, then saved to `project_config` and reused; an interactive `[r] redo` offers it for editing. A value that is not a number, or that falls outside `(0, 1]`, is re-asked rather than replaced by the default.
 
 ## Code layout
 
@@ -64,10 +64,10 @@ The cumulative CSV is the input for `select_representatives`.
 
 Asked once per project and saved to `project_config.json`:
 
-- `cluster_threshold`: identity cutoff (0.0 to 1.0, default 0.8)
+- `cluster_threshold`: identity cutoff, `(0, 1]`, default `0.8` (`config.CLUSTER_IDENTITY_CUTOFF`)
 - `cluster_method`: `cluster_break`, `single_linkage`, or `clique` (default `cluster_break`)
 
-In non-interactive mode (stdin not a tty) both defaults apply automatically.
+Both prompts re-ask on an answer they cannot use: a non-numeric threshold, one outside `(0, 1]`, or a method key other than 1/2/3. Pressing Enter takes the default. In non-interactive mode (stdin not a tty) `input()` raises `EOFError` and both defaults apply automatically.
 
 ## Why cluster_break is the default
 

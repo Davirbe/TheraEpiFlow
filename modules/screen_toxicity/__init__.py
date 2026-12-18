@@ -338,7 +338,7 @@ class ScreenToxicityStep(BaseTrackStep):
             "n_dropped_invalid":  n_dropped,
             "n_toxic":            n_toxic,
             "n_safe":             n_safe,
-            "pct_removed":        round(n_toxic / n_input * 100, 1) if n_input else 0,
+            "pct_toxic":          round(n_toxic / n_input * 100, 1) if n_input else 0,
             "output_all":         str(all_csv),
             "output_safe":        str(safe_csv),
         }

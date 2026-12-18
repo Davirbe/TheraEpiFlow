@@ -11,7 +11,7 @@ peptide. It annotates: no peptide is removed from the pipeline.
 consensus_filter  →  screen_toxicity  →  cluster_epitopes
 ```
 
-Toxicity is screened before clustering on purpose. Clustering toxic peptides only to throw them away later wastes effort and can pull the cluster representative toward a peptide that would never make it to the vaccine anyway.
+Toxicity is screened before clustering so that the label is already attached when clusters form, and so the cluster representative can be judged on it. Toxic peptides are **not** withheld from clustering: they compete for their cluster like any other peptide and, if one wins, it reaches the master table carrying its `Toxin` label. ToxinPred3 was trained on free bioactive peptides, which is a different setting from a 9-mer anchored in an MHC groove, so the call belongs to the analyst rather than to the pipeline.
 
 ## How prediction works
 
@@ -34,7 +34,9 @@ Default is 0.38, asked the first time the step runs:
 | `[2]` | 0.50 | More restrictive, fewer false toxics, more false safes |
 | `[3]` | custom | Any value in (0, 1] |
 
-The chosen threshold is saved to `project_config['toxicity_threshold']`. Reruns reuse it without prompting again. Use `r` (rerun) in the REPL or remove the key from `project_config.json` if you want a fresh prompt.
+The chosen threshold is saved to `project_config['toxicity_threshold']`. Reruns reuse it without prompting again. Use `[r] redo` in the REPL (which offers the saved value for editing) or remove the key from `project_config.json` if you want the full prompt back.
+
+Moving the threshold changes which peptides are **labelled** `Toxin`; it no longer changes which peptides continue.
 
 ## Defensive cleanup
 
@@ -82,7 +84,7 @@ Three columns are added:
   "n_dropped_invalid": 0,
   "n_toxic": 14,
   "n_safe": 204,
-  "pct_removed": 6.4,
+  "pct_toxic": 6.4,
   "output_all": ".../TOXICITY_ALL_HPV16_E6.csv",
   "output_safe": ".../TOXICITY_SAFE_HPV16_E6.csv"
 }
@@ -92,6 +94,7 @@ Three columns are added:
 
 - `scikit-learn` is pinned to `1.2.2` in `environment.yml`. ToxinPred3's `model.pkl` was serialized with this version, and newer scikit-learn releases change internal Cython structures that break unpickling.
 - The PPV linear coefficients are not magic numbers, they are reproduced verbatim from upstream (commented at the call site).
+- The 420 features are handed to the model as a named `pandas.DataFrame` built from `classifier.feature_names_in_`, so scikit-learn checks our column order against the training order on every call. Before that, the model received an anonymous array: the order happened to be right, but reordering `_STD_AAS` or re-nesting the DPC loops would have shifted every score with no visible symptom.
 - The chosen threshold lives in `project_config.json`. Reruns are deterministic.
 
 ## References
