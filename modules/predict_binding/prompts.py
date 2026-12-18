@@ -7,29 +7,47 @@ from utils.naming import parse_hla_allele
 
 # ── Parameter setup ───────────────────────────────────────────────────────────
 
+_MIN_PEPTIDE_LENGTH = 8
+_MAX_PEPTIDE_LENGTH = 12
+
+
 def _parse_peptide_lengths(raw_input: str, default_lengths: list) -> list:
-    """Parses peptide length input — comma list or range.
-    Examples: "9" → [9]; "9,10,11" → [9,10,11]; "9-11" → [9,10,11]."""
+    """Parses peptide length input — comma list or range. Empty input means the
+    defaults; input that cannot be parsed, or that falls outside the 8-12 aa the
+    predictors accept, returns [] so the caller can re-ask.
+
+    Examples: "9" → [9]; "9,10,11" → [9,10,11]; "9-11" → [9,10,11];
+    "99" → []; "9,abc" → [].
+
+    The bound matters: both predictors reject lengths outside their trained
+    range, so an unchecked "99" used to be saved to project_config and only
+    surfaced much later as an empty prediction table."""
     raw_input = raw_input.strip()
     if not raw_input:
         return list(default_lengths)
 
     if '-' in raw_input and ',' not in raw_input:
         range_parts = raw_input.split('-')
-        if len(range_parts) == 2:
-            try:
-                start_length = int(range_parts[0].strip())
-                end_length   = int(range_parts[1].strip())
-                if 1 <= start_length <= end_length <= 20:
-                    return list(range(start_length, end_length + 1))
-            except ValueError:
-                pass
+        if len(range_parts) != 2:
+            return []
+        try:
+            start_length = int(range_parts[0].strip())
+            end_length   = int(range_parts[1].strip())
+        except ValueError:
+            return []
+        if not (_MIN_PEPTIDE_LENGTH <= start_length <= end_length <= _MAX_PEPTIDE_LENGTH):
+            return []
+        return list(range(start_length, end_length + 1))
 
     try:
         parsed = [int(token.strip()) for token in raw_input.split(',') if token.strip()]
-        return parsed if parsed else list(default_lengths)
     except ValueError:
-        return list(default_lengths)
+        return []
+    if not parsed:
+        return []
+    if any(not (_MIN_PEPTIDE_LENGTH <= n <= _MAX_PEPTIDE_LENGTH) for n in parsed):
+        return []
+    return sorted(set(parsed))
 
 
 def _ask_binding_params(
@@ -83,12 +101,18 @@ def _ask_binding_params(
         "\n[dim]Peptide lengths to predict (MHC-I binding groove: 8–12 aa).[/dim]\n"
         "[dim]Examples:  9  |  9,10,11  |  9-11[/dim]"
     )
-    try:
-        length_input = Prompt.ask("Peptide lengths", default="9").strip()
-    except EOFError:
-        length_input = '9'
-
-    peptide_lengths = _parse_peptide_lengths(length_input, DEFAULT_PEPTIDE_LENGTHS)
+    while True:
+        try:
+            length_input = Prompt.ask("Peptide lengths", default="9").strip()
+        except EOFError:
+            length_input = '9'
+        peptide_lengths = _parse_peptide_lengths(length_input, DEFAULT_PEPTIDE_LENGTHS)
+        if peptide_lengths:
+            break
+        console.print(
+            f"[yellow]  Use lengths between {_MIN_PEPTIDE_LENGTH} and "
+            f"{_MAX_PEPTIDE_LENGTH} aa, as a list (9,10) or a range (9-11).[/yellow]"
+        )
 
     project_config['hla_alleles']     = hla_alleles
     project_config['peptide_lengths'] = peptide_lengths

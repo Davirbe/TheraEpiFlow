@@ -47,18 +47,22 @@ def _ask_threshold(project_name: str, project_config: dict, is_rerun: bool = Fal
             chosen_threshold = 0.5
             break
         if user_choice == '3':
-            try:
-                raw_threshold = input('Enter threshold (e.g. 1.5): ').strip().replace(',', '.')
-            except EOFError:
-                raw_threshold = '2.0'
-            try:
-                chosen_threshold = float(raw_threshold)
-                if chosen_threshold <= 0:
-                    raise ValueError
-                break
-            except ValueError:
+            # Re-ask the value itself, not the menu: dropping back to "1/2/3"
+            # after a bad number left the next number looking like a wrong key.
+            while True:
+                try:
+                    raw_threshold = input('Enter threshold (e.g. 1.5): ').strip().replace(',', '.')
+                except EOFError:
+                    raw_threshold = '2.0'
+                try:
+                    chosen_threshold = float(raw_threshold)
+                except ValueError:
+                    console.print('[red]Invalid value: enter a number greater than 0.[/red]')
+                    continue
+                if chosen_threshold > 0:
+                    break
                 console.print('[red]Invalid value: enter a number greater than 0.[/red]')
-                continue
+            break
         console.print('[red]Choose 1, 2 or 3.[/red]')
 
     project_config['consensus_threshold'] = chosen_threshold

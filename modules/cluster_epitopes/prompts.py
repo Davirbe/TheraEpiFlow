@@ -45,13 +45,23 @@ def _ask_clustering_params(project_name: str, project_config: dict, is_rerun: bo
             raw_threshold = input(
                 f"  Identity threshold (0.0–1.0) [{default_threshold}]: "
             ).strip()
-            identity_threshold = float(raw_threshold) if raw_threshold else default_threshold
-            if 0.0 < identity_threshold <= 1.0:
-                break
-            console.print("[yellow]  Must be > 0 and ≤ 1.[/yellow]")
-        except (ValueError, EOFError):
+        except EOFError:
             identity_threshold = default_threshold
             break
+        if not raw_threshold:
+            identity_threshold = default_threshold
+            break
+        try:
+            identity_threshold = float(raw_threshold.replace(",", "."))
+        except ValueError:
+            # Re-ask rather than fall back to the default: silently clustering at
+            # 0.8 when the user asked for something else changes every downstream
+            # representative, with nothing on screen to say so.
+            console.print("[yellow]  Not a number. Use a dot as decimal separator, e.g. 0.9.[/yellow]")
+            continue
+        if 0.0 < identity_threshold <= 1.0:
+            break
+        console.print("[yellow]  Must be > 0 and ≤ 1.[/yellow]")
 
     # Method panel rendered AFTER threshold is confirmed — bundling them confused users.
     console.print(Panel(
@@ -63,11 +73,21 @@ def _ask_clustering_params(project_name: str, project_config: dict, is_rerun: bo
     ))
 
     method_choices = {"1": "cluster_break", "2": "single_linkage", "3": "clique"}
-    try:
-        raw_method = input("  Method [1]: ").strip()
-        clustering_method = method_choices.get(raw_method, "cluster_break")
-    except EOFError:
-        clustering_method = "cluster_break"
+    while True:
+        try:
+            raw_method = input("  Method [1]: ").strip()
+        except EOFError:
+            clustering_method = "cluster_break"
+            break
+        if not raw_method:
+            clustering_method = "cluster_break"
+            break
+        if raw_method in method_choices:
+            clustering_method = method_choices[raw_method]
+            break
+        # The method decides how clusters are built, so an unrecognised key must
+        # not quietly resolve to the recommended one.
+        console.print("[yellow]  Choose 1, 2 or 3.[/yellow]")
 
     project_config["cluster_threshold"] = identity_threshold
     project_config["cluster_method"]    = clustering_method
