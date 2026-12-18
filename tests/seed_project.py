@@ -9,7 +9,7 @@ the cache from one replicate cannot bleed into another (and so wall-clock
 timing reflects a cold pipeline run).
 
 Usage as a library:
-    from tests.validation.seed_project import seed_project, TrackSpec
+    from tests.seed_project import seed_project, TrackSpec
     seed_project("bench_hpv16_e7_tr1_r01", [
         TrackSpec(organism_label="H16", protein_label="E7",
                   organism_name="HPV16", protein_name="E7",
@@ -20,7 +20,7 @@ Usage as a library:
     ])
 
 Usage on the command line:
-    python -m tests.validation.seed_project --preset hpv16_e7_tr1 --label bench_hpv16_e7_tr1_r01
+    python -m tests.seed_project --preset hpv16_e7_tr1 --label bench_hpv16_e7_tr1_r01
 """
 
 from __future__ import annotations
@@ -32,8 +32,8 @@ from dataclasses import dataclass, asdict, field
 from pathlib import Path
 from typing import Optional
 
-# Allow `python -m tests.validation.seed_project` to import the top-level package
-_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+# Allow `python -m tests.seed_project` to import the top-level package
+_REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 

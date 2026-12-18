@@ -72,6 +72,57 @@ together. A file is only created when the step actually has that responsibility
 (no empty `charts.py` for a step that emits no PNGs), and small steps that would
 fragment into trivial files stay as a single `__init__.py`.
 
+### The files outside the steps
+
+Four files do not belong to any step and are the backbone the steps hang from.
+Read them in this order and the rest of the codebase follows.
+
+| File | What it is |
+|---|---|
+| `step_registry.py` | **The single source of truth for the pipeline.** One ordered dictionary, `STEP_REGISTRY`, maps each step name to (module path, class name, `'track'` or `'global'`). Step order *is* the dictionary's order |
+| `modules/base_step.py` | The two base classes every step inherits: `BaseTrackStep` (runs once per track) and `BaseGlobalStep` (runs once at the end) |
+| `config.py` | Every default: the HLA panel, peptide lengths and each step's thresholds. Grouped by step, with the cutoff values in comments |
+| `main.py` | The terminal interface: project menu, the per-project REPL, the step screens and the recovery panel. The only file that talks to the user outside a step |
+
+**`step_registry.py` — adding or reordering a step.** To add, remove or reorder a
+step you edit this dictionary and nothing else: no other file hardcodes step
+order. The `step_name` is used verbatim three times — as the folder name under
+`modules/`, as the key in `pipeline.json` and as the registry key — and there are
+no numeric prefixes anywhere, so renaming never cascades. `TRACK_STEPS` and
+`GLOBAL_STEPS` are derived from it, and `steps_matching()` is what lets you type
+any unique part of a step's name in the REPL instead of the whole thing.
+
+**`modules/base_step.py` — what a step must and may implement.** A step must
+implement `run(input_data)`. It may implement four optional hooks:
+`preflight` (asked once before the per-track loop, for a question that applies to
+every track), `postflight` (once after, e.g. to offer a retry of failed tracks),
+`describe_outputs` (feeds the file browser shown after the step) and
+`clean_outputs` (wipes earlier output before a forced rerun).
+
+Both classes expose `execute()`, which wraps `run()` with the caching and the
+state tracking. Two properties of `execute()` explain most of the tool's
+behaviour:
+
+- **It never raises.** An exception is caught, written to `pipeline.json` as
+  `status='error'` and returned as a dictionary, so the REPL can show the
+  recovery panel instead of a traceback.
+- **Only `'done'` counts as cached.** A step marked `'error'` is retried on the
+  next run and never blocks the steps after it.
+
+The declarative class attributes (`description`, `long_description`,
+`methodology`, `references`, `data_format`, `outputs_overview`, `tips`) are what
+`main.py` renders on the screen shown before a step runs. Writing a step means
+filling those in as much as writing its logic — they are the step's
+documentation, and they live next to the code so they cannot drift from it
+unnoticed.
+
+**`config.py` — defaults, not settings.** Values here are the defaults for a
+*new* project. Once a step runs it writes the answer it used into the project's
+own `project_config.json`, and from then on that project reuses its own value.
+Changing `config.py` therefore affects new projects and new steps, never a step
+already marked `done` — invalidation is positional (everything after the step you
+redo), not value-based.
+
 ## Installation
 
 You need Linux or WSL2 and Git. Conda is **not required** beforehand. `setup.sh` installs Miniconda3 into `~/miniconda3` if it doesn't find a pre-existing conda (Miniconda, Anaconda, Miniforge, or system-wide).
@@ -188,12 +239,15 @@ The `python main.py --project NAME --step STEP` form (and `--status`, `--list`, 
 
 ## Quick self-test after install
 
-If everything in `setup.sh` ran cleanly, validate the full pipeline end-to-end against a tiny reference protein (HPV16 E7, 98 aa, 1 track):
+If everything in `setup.sh` ran cleanly, check the five external dependencies one by one, then validate the whole pipeline end to end against a tiny reference protein (HPV16 E7, 98 aa, 1 track):
 
 ```bash
 conda activate TheraEpiFlow
-python tests/selftest.py
+python tests/test_apis.py     # ~1 min — names the broken dependency, if any
+python tests/selftest.py      # ~2-3 min — runs all 13 steps
 ```
+
+Run `test_apis.py` first when something is wrong: a failing pipeline step can only report *that* it failed, while this names *which* dependency is unreachable. Each file in `tests/` and every flag it takes is documented in [`tests/README.md`](tests/README.md).
 
 The script seeds a disposable project (`bench_selftest`), runs every step in non-interactive mode, and prints a pass/fail summary. It requires network access for the IEDB API calls (`predict_binding`, `consensus_filter`). On a mid-range laptop expect roughly 80–120 seconds wall time.
 
@@ -201,7 +255,7 @@ If a step fails, its error message points at the underlying issue. Start there, 
 
 The project remains on disk afterward at `projects/bench_selftest/` so you can inspect intermediate files and open the generated HTML report in a browser.
 
-The heavy validation suite (Experiments 1 and 2, about 3 hours wall on a Ryzen 5 mobile, used in the master's thesis to characterize the pipeline) is at `tests/validation/run_experiment_1.py` and `run_experiment_2.py`. End users do not need to run it; published figures live under `tests/validation/figures/`.
+The two helpers the self-test is built from are importable on their own: `tests/seed_project.py` creates a configured project non-interactively (`--preset` picks one of the built-in track sets) and `tests/run_replicate.py` runs every step of an existing project while recording per-step timings. Together they are how you script a run without the REPL — see [`tests/README.md`](tests/README.md).
 
 ## How a project is organized
 
@@ -354,7 +408,7 @@ The pipeline is validated at three levels:
 - **Automated end-to-end self-test.** `python tests/selftest.py` seeds a disposable project (HPV16 E7, 98 aa, 1 track) and runs all 13 steps in non-interactive mode, asserting each produces its expected outputs (about 80 to 120 s on a mid-range laptop; needs the IEDB API for `predict_binding` and `consensus_filter`).
 - **Multi-track end-to-end runs.** Most recently `hpv16` (5 tracks, 86 ★ peptides) and `scer_test` (2 tracks, 83 ★ peptides), both producing the per-track master tables, the project-wide `MASTER_TABLE_*`, and the self-contained HTML report without manual intervention.
 - **Manual verification.** The generated `REPORT_{project}.html` was opened in a browser and exercised end-to-end: filtering and sorting, epitope selection, the live organism × protein coverage map, cumulative population-coverage updates, the construct builder (linker, adjuvant, and tag with N/C placement), and the `.tsv` / `.fasta` / `matrix` exports.
-- **Characterization suite** (thesis). Experiments 1 and 2 under `tests/validation/` quantify determinism and IEDB API jitter; published figures live in `tests/validation/figures/`.
+- **Characterization experiments** (thesis). Determinism across replicates and IEDB API jitter were quantified with instrumentation kept outside this repository, since it characterizes the pipeline for the thesis rather than forming part of the tool. The results are reported in the dissertation.
 
 ## Citation
 

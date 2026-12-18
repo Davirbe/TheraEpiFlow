@@ -208,6 +208,12 @@ Open a GitHub issue with:
 - The exact command you ran and the last ~50 lines of output.
 - Whether you are on native Linux, macOS, or WSL.
 - The `test_apis.py` summary block.
-- `python -m tests.validation.hardware_probe --out /tmp/hw.json`, with
-  `/tmp/hw.json` pasted in — it records CPU, RAM and platform, which is what
-  separates a machine-specific failure from a real bug.
+- Your platform and environment, which separate a machine-specific failure from
+  a real bug:
+
+```bash
+conda activate TheraEpiFlow
+python -c "import platform, os; print(platform.platform()); print(platform.python_version()); print('CPUs:', os.cpu_count())"
+free -h | head -2          # Linux / WSL: total RAM
+conda list | grep -E "tensorflow|mhcflurry|scikit-learn|pandas|setuptools"
+```

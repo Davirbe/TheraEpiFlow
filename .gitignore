@@ -1,7 +1,7 @@
 
-# ── Dados de projeto do usuário ────────────────────────────────
-# Saídas do pipeline: CSV, XLSX, PNG, HTML, pipeline.json.
-# São resultados, não código. Podem ficar grandes.
+# ── User project data ──────────────────────────────────────────
+# Pipeline outputs: CSV, XLSX, PNG, HTML, pipeline.json.
+# These are results, not code, and they can get large.
 projects/
 
 # ── Python ─────────────────────────────────────────────────────
@@ -14,13 +14,13 @@ dist/
 *.egg-info/
 .eggs/
 
-# ── Ambientes virtuais ─────────────────────────────────────────
+# ── Virtual environments ───────────────────────────────────────
 .venv/
 venv/
 env/
 ENV/
 
-# ── Testes e cobertura ─────────────────────────────────────────
+# ── Tests and coverage ─────────────────────────────────────────
 .pytest_cache/
 .coverage
 htmlcov/
@@ -29,29 +29,32 @@ htmlcov/
 # ── Jupyter ────────────────────────────────────────────────────
 .ipynb_checkpoints/
 
-# ── Editores e IDEs ────────────────────────────────────────────
+# ── Editors and IDEs ───────────────────────────────────────────
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
 
-# ── Sistema operacional ────────────────────────────────────────
+# ── Operating system ───────────────────────────────────────────
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# ── Segredos ───────────────────────────────────────────────────
+# ── Secrets ────────────────────────────────────────────────────
 .env
 .env.*
 *.key
 *.pem
 
-# ── Logs e temporários ─────────────────────────────────────────
+# ── Logs and temporary files ───────────────────────────────────
 *.log
 *.tmp
 
-# ── Saidas dos experimentos de caracterizacao ──────────────────
-# PNG, XLSX e report.md gerados por tests/validation/. Sao resultados
-# de execucao, como projects/ — o codigo que os gera fica versionado.
-tests/validation/figures/
+# ── Characterization experiments (thesis instrumentation) ──────
+# Kept out of the published repository: these scripts and their outputs
+# characterize the pipeline for the thesis and are not part of the tool.
+# They remain on the author's machine. What the test suite needs —
+# seed_project.py and run_replicate.py — lives in tests/ instead.
+tests/validation/
+tests/results/

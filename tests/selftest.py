@@ -31,8 +31,8 @@ if str(_REPO_ROOT) not in sys.path:
 if sys.stdin.isatty():
     sys.stdin = open(os.devnull, "r")
 
-from tests.validation.seed_project import seed_project, PRESETS   # noqa: E402
-from tests.validation.run_replicate import run_replicate           # noqa: E402
+from tests.seed_project import seed_project, PRESETS   # noqa: E402
+from tests.run_replicate import run_replicate           # noqa: E402
 
 PROJECT_NAME = "bench_selftest"
 PRESET       = "hpv16_e7_tr1"

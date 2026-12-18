@@ -13,9 +13,9 @@ Strictly serial:
     to its default — wizards never block, never crash.
 
 Usage:
-    python -m tests.validation.run_replicate --project bench_smoke_test
-    python -m tests.validation.run_replicate --project bench_smoke_test --seed-only
-    python -m tests.validation.run_replicate --project bench_smoke_test --out timings.json
+    python -m tests.run_replicate --project bench_smoke_test
+    python -m tests.run_replicate --project bench_smoke_test --seed-only
+    python -m tests.run_replicate --project bench_smoke_test --out timings.json
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ from typing import Optional
 if sys.stdin.isatty():
     sys.stdin = open(os.devnull, "r")
 
-_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+_REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
@@ -161,7 +161,7 @@ def main() -> None:
     parser.add_argument(
         "--out", type=Path, default=None,
         help="Destination JSON path for the timing report. "
-             "Default: tests/validation/results/_adhoc/{project}_timings.json",
+             "Default: tests/results/_adhoc/{project}_timings.json",
     )
     parser.add_argument(
         "--seed-only", action="store_true",
@@ -178,7 +178,7 @@ def main() -> None:
 
     report = run_replicate(args.project)
 
-    out_path = args.out or Path("tests/validation/results/_adhoc") / f"{args.project}_timings.json"
+    out_path = args.out or Path("tests/results/_adhoc") / f"{args.project}_timings.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False))
 

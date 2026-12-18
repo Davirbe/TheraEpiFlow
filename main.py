@@ -323,8 +323,8 @@ def _print_welcome_page():
         'conservation analysis, population coverage and murine cross-validation.\n\n'
         '[bold]Author[/bold]    Davi Ribeiro  ·  [dim]davi.ribeiro@ufpe.br[/dim]\n'
         '[bold]Lab[/bold]       [bold magenta]◆ LEMTE ◆[/bold magenta]  '
-        '[dim]Laboratório de Estudos Moleculares e\n'
-        '            Terapia Experimental, UFPE[/dim]\n'
+        '[dim]Laboratory of Molecular Studies and\n'
+        '            Experimental Therapy, UFPE[/dim]\n'
         '[bold]GitHub[/bold]    [link]https://github.com/Davirbe[/link]\n'
         '[bold]LinkedIn[/bold]  [link]https://www.linkedin.com/in/davi-ribeiro-861588186/[/link]'
     )

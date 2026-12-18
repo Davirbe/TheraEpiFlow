@@ -38,7 +38,9 @@ dependencies:
     - networkx==3.4.2       # clustering graph in cluster_epitopes
     - matplotlib==3.10.9    # heatmap / hit-chart PNG renderers in analyze_conservation and population_coverage
     - seaborn==0.13.2       # comparative coverage matrix + position-conservation heatmap
-    - matplotlib-venn==1.1.2 # 3-circle Venn diagrams in tests/validation/make_charts.py
+    - matplotlib-venn==1.1.2 # not imported by the pipeline: only by the author's
+                            # characterization scripts, which are not in this repo.
+                            # Kept pinned so those runs stay reproducible.
     - joblib==1.5.3         # explicit: loads ToxinPred3 model.pkl in screen_toxicity
     - scikit-learn==1.2.2   # required for ToxinPred3 model.pkl deserialization
     - tensorflow==2.15.0    # MHCFlurry 2.0 requires TF 2.x (2.16+ breaks it)

@@ -38,6 +38,31 @@ One-line wrapper around `pandas.DataFrame.to_csv` that all user-facing CSVs go t
 |---|---|
 | `write_user_facing_csv(df, output_path, *, sep=',', quoting=csv.QUOTE_NONNUMERIC, encoding='utf-8-sig')` | Save a DataFrame with portable defaults (UTF-8 BOM for Excel; `QUOTE_NONNUMERIC` so cells with `;` or `,` don't break the schema) |
 
+## demo.py
+
+The guided demo offered by the main menu. Seeds a throwaway `demo_hpv16_e7` project (HPV16 E7, 98 aa — the fastest realistic target) and runs all 13 steps end to end, so a new user sees every step produce output without filling in the project wizard first.
+
+It doubles as an environment check: the steps run in order and, when one fails, the run stops at that step and names it, pointing at `TROUBLESHOOTING.md` rather than failing obscurely further down. That makes it the cheapest first thing to try on a machine where the install is in doubt — cheaper than `selftest.py`, because it is the real interactive path.
+
+| Function | Purpose |
+|---|---|
+| `seed_demo_project(overwrite=True)` | Creates the demo project fully configured for a headless run: tracks, HLA panel, every step threshold and the folder layout the wizard would have produced. Deletes and recreates it when it already exists |
+| `run_demo()` | Seeds, then runs every step in registry order; returns the project name, or `None` if a step failed |
+
+Reads a handful of `config.py` defaults that nothing else reads, so changing `CONSERVATION_SIMILARITY_DEFAULT` or `CONSENSUS_NETMHCPAN_EL_RANK_MAX_PERCENT` affects the demo only, never a real run.
+
+## download_ui.py
+
+The `[z]` download menu in the project REPL. This used to be a pipeline step (`modules/export_bundle/`) and was moved here in May 2026, because packaging files that already exist computes nothing and does not belong in the step matrix.
+
+Asks for scope (whole project or one step), an opt-in for the heavy `predictions/` folder, and a destination. Format is chosen automatically: `.zip` under WSL, where Windows Explorer opens it natively, `.tar.gz` otherwise.
+
+| Function | Purpose |
+|---|---|
+| `offer_download_menu(project_name)` | Runs the whole flow; returns the written archive's path, or `None` if the user backed out |
+
+WSL detection is the part worth knowing about: `_is_running_under_wsl()` checks `/proc/version`, `WSLENV` and `/proc/sys/fs/binfmt_misc/WSLInterop`, and `_windows_downloads_under_wsl()` then offers `/mnt/c/Users/<user>/Downloads`. When the Linux and Windows usernames differ it scans `/mnt/c/Users/` and gives up if more than one real account is there — the user then types the path. `TROUBLESHOOTING.md` documents that case, because an archive written to the Linux `~/Downloads` is invisible to Explorer and looks lost.
+
 ## fasta_utils.py
 
 FASTA-specific helpers. Used by `fetch_sequences`, `predict_binding`, `search_variants`, and `analyze_conservation`.
@@ -147,7 +172,7 @@ Project lifecycle. Used by `main.py` and most steps when they need to read or sa
 | `create_project_interactive()` | 2-question wizard (project name, optional description); target host is fixed at `config.TARGET_HOST = 'Homo sapiens'` since HLA-I is human-only |
 | `setup_project_tracks_interactive()` | Outer save-wrapper that retries `_collect_tracks_interactive` until the final recap is confirmed, then persists to `project_config.json` |
 | `_collect_tracks_interactive()` | Walks the user through organisms × proteins with per-field y/n confirmations + per-pair recap + final recap |
-| `create_project(project_name, description='')` | Non-interactive project creation (used by `tests/validation/seed_project.py`) |
+| `create_project(project_name, description='')` | Non-interactive project creation (used by `tests/seed_project.py`) |
 | `edit_track_interactive(project_name, track_id)` | Lets the user edit one existing track; renames folders and resets step statuses if the track ID changes |
 | `load_project_config(project_name)` / `save_project_config(project_name, config)` | Read or write `project_config.json` |
 | `list_projects(expected_track_step_names=None)` | Returns project metadata for the menu and `--list` |
