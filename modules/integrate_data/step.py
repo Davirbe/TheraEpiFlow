@@ -1,4 +1,4 @@
-"""integrate_data — global step orchestration.
+"""integrate_data: global step orchestration.
 
 Stacks every track's CURATE_MURINE table into a project-wide master table,
 asks the user (once) which columns the VIEW projection should contain, and

@@ -19,7 +19,7 @@ console: Console = Console(width=DEFAULT_TERMINAL_WIDTH)
 
 # Subtle zebra striping for data tables (alternating rows readable but not noisy).
 # Apply by passing `row_styles=DEFAULT_TABLE_ROW_STYLES` to `rich.table.Table(...)`.
-# Skip this for key/value summary tables (`show_header=False` with 2–6 rows) —
+# Skip this for key/value summary tables (`show_header=False` with 2–6 rows),
 # zebra striping only helps when scanning long lists of similar rows.
 DEFAULT_TABLE_ROW_STYLES: list[str] = ["", "on grey7"]
 
@@ -154,7 +154,7 @@ def show_recap_and_confirm(
     user accepts the recap, False to signal the caller should restart the
     surrounding phase. Non-interactive sessions always return True.
 
-    Designed for the moment right before a wizard saves anything to disk —
+    Designed for the moment right before a wizard saves anything to disk,
     the caller is responsible for treating False as "do not persist".
     """
     from rich import box

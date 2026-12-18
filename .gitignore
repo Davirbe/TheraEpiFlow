@@ -54,7 +54,7 @@ desktop.ini
 # ── Characterization experiments (thesis instrumentation) ──────
 # Kept out of the published repository: these scripts and their outputs
 # characterize the pipeline for the thesis and are not part of the tool.
-# They remain on the author's machine. What the test suite needs —
-# seed_project.py and run_replicate.py — lives in tests/ instead.
+# They remain on the author's machine. What the test suite needs,
+# seed_project.py and run_replicate.py, lives in tests/ instead.
 tests/validation/
 tests/results/

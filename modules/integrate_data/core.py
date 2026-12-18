@@ -1,8 +1,8 @@
-"""integrate_data — pure pandas core.
+"""integrate_data: pure pandas core.
 
 Stacks every track's CURATE_MURINE_{track_id}.csv into a project-wide table,
 derives organism/protein columns from project_config, and projects the
-configurable VIEW. No Rich, no openpyxl, no input() — testable in isolation.
+configurable VIEW. No Rich, no openpyxl, no input(), testable in isolation.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ _STATIC_CATALOG: list[tuple[str, str, str, bool, bool]] = [
     ('mhcflurry_presentation_percentile', 'MHCflurry %ile (best allele)', 'binding',      False, False),
     ('calis_score',                    'Calis immunogenicity score',      'binding',      False, False),
     ('calis_immunogenic',              'Calis: immunogenic (score > 0)',  'binding',      False, False),
-    # safety — on since toxicity annotates instead of filtering: the label is the
+    # safety, on since toxicity annotates instead of filtering: the label is the
     # only thing telling the user a Toxin-labelled peptide is sitting in the table.
     ('toxinpred3_label',               'Toxicity label',                  'safety',       True,  False),
     ('toxinpred3_score',               'Toxicity score (>= 0.38 = Toxin)', 'safety',      False, False),
@@ -122,7 +122,7 @@ def load_anchor_aggregates(intermediate_dir: Path, track_id: str) -> pd.DataFram
     """Aggregates CONSERVATION_MUTATIONS_{track_id}.xlsx per peptide into
     n_mutations_safe + n_mutations_risky. Returns None when the file is absent.
 
-    Only computed when the user opts into the anchor columns — the read is
+    Only computed when the user opts into the anchor columns. The read is
     skipped otherwise to keep the default path cheap.
     """
     mutations_xlsx = intermediate_dir / track_id / 'conservation' / get_step_filename(
@@ -155,7 +155,7 @@ def stack_tracks(
     """Concatenates every track's CURATE_MURINE table.
 
     Returns (full_df, present_tracks, skipped_tracks). Skipped tracks are
-    those without a CURATE_MURINE file — the caller writes them to audit.
+    those without a CURATE_MURINE file; the caller writes them to audit.
     """
     track_ids = list(project_config.get('tracks', {}).keys())
     frames: list[pd.DataFrame] = []
@@ -225,7 +225,7 @@ def project_view(
     catalog: list[dict],
 ) -> pd.DataFrame:
     """Returns the VIEW dataframe: only `selected_columns` that actually exist
-    in `full_df`, in catalog order (not user-typed order — keeps display stable).
+    in `full_df`, in catalog order (not user-typed order, keeps display stable).
 
     `track_id` is explicitly dropped from VIEW since identity in the union is
     organism + protein + peptide (per plan).

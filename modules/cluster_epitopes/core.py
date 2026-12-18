@@ -1,7 +1,7 @@
 """
 Clustering domain logic for cluster_epitopes: input resolution, the pairwise
 identity matrix and the three graph-based clustering algorithms. Pure compute
-(NetworkX / NumPy / Biopython aligner) — no XLSX, no prompts.
+(NetworkX / NumPy / Biopython aligner), no XLSX, no prompts.
 """
 
 from pathlib import Path
@@ -143,7 +143,7 @@ def _run_clique_clustering(similarity_matrix: np.ndarray, identity_threshold: fl
                 cluster_labels[node] = next_cluster_id
             next_cluster_id += 1
 
-    # Remaining unassigned nodes (isolated — not in any edge) become singletons
+    # Remaining unassigned nodes (isolated, not in any edge) become singletons
     for node_index in range(number_of_nodes):
         if cluster_labels[node_index] == -1:
             cluster_labels[node_index] = next_cluster_id

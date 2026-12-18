@@ -37,7 +37,7 @@ def write_summary_csv(rows: list[dict], output_path: Path):
 
 
 def write_view_csv(rows: list[dict], output_path: Path):
-    """Slim VIEW — only the three step-specific columns; drops metadata
+    """Slim VIEW: only the three step-specific columns; drops metadata
     (mhc_class, n_hlas_used, n_hlas_in_db, alleles_united) that already
     lives elsewhere or in the full CSV."""
     view_df = pd.DataFrame(

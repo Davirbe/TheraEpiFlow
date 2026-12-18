@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-IEDB Class I Immunogenicity tool — reference implementation (Calis 2013).
+IEDB Class I Immunogenicity tool: reference implementation (Calis 2013).
 
 Provenance: vendored verbatim from the IEDB MHC-I Immunogenicity tool
 distributed by the La Jolla Institute. Original author Dorjee Gyaltsen

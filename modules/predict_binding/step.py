@@ -295,7 +295,7 @@ class PredictBindingStep(BaseTrackStep):
         with open(audit_output_path, 'w', encoding='utf-8') as audit_file:
             json.dump(audit_data, audit_file, indent=2)
 
-        # Narrative summary — strong/intermediate (never "weak") + plain prose
+        # Narrative summary, strong/intermediate (never "weak") + plain prose
         strong_binder_count, intermediate_binder_count = _count_strong_and_intermediate_binders(net_dataframe)
         presentation_ready_count = _count_presentation_ready(flurry_dataframe)
         peptides_in_common_count = _peptides_in_common(net_dataframe, flurry_dataframe)

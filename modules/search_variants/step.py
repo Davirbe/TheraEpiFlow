@@ -103,7 +103,7 @@ class SearchVariantsStep(BaseTrackStep):
 
     def clean_outputs(self) -> None:
         """On a rerun, delete the cached variant FASTA/audit/view so the search
-        starts fresh — prevents a previous empty (0-variant) result from being
+        starts fresh, prevents a previous empty (0-variant) result from being
         kept and re-saved as zeros."""
         variants_dir = self.track_dir / "variants"
         for stale_path in (
@@ -185,7 +185,7 @@ class SearchVariantsStep(BaseTrackStep):
         # needs it: either the reference was itself sliced out of a polyprotein, or
         # the user supplied a local FASTA (a clean mature protein whose UniProt
         # variants may still be full polyproteins). Clean single-protein UniProt
-        # tracks skip this — no ft_chain request, no per-candidate matching.
+        # tracks skip this, no ft_chain request, no per-candidate matching.
         input_source          = track_config.get("input_source", "uniprot")
         should_slice_variants = (
             _reference_has_chain_slice(self.input_dir, self.track_id)
@@ -211,8 +211,8 @@ class SearchVariantsStep(BaseTrackStep):
         # organism too. They are different accessions with the same tax_id, so they
         # survived the filter, won their genotype bucket at ~100% identity and made
         # every epitope look conserved against its own genotype ("HPV16 E5 conserved
-        # with HPV16"). Intraspecific searches are the opposite case — comparing
-        # isolates of one organism is the whole point — so they keep them.
+        # with HPV16"). Intraspecific searches are the opposite case, comparing
+        # isolates of one organism is the whole point, so they keep them.
         excluded_self_genotype = 0
         if scope == "interspecific" and tax_id:
             before_self_filter = len(candidates)
@@ -237,7 +237,7 @@ class SearchVariantsStep(BaseTrackStep):
 
         # ── Compute identity, collapse exact duplicates, flag (no exclusion) ───
         # Identity is computed for every candidate and shown in the table, but it
-        # never excludes — <30% and ≥99% only set advisory flags so the user decides
+        # never excludes: <30% and ≥99% only set advisory flags so the user decides
         # during selection (intraspecific conservation *wants* the ~99% isolates).
         # The reference's own accessions are already gone; here we additionally
         # collapse byte-identical re-deposits (same sliced sequence = same crc64)
@@ -277,7 +277,7 @@ class SearchVariantsStep(BaseTrackStep):
                 if identity_percent >= VARIANTS_NEAR_IDENTICAL_PERCENT:
                     candidate_flags.append("near_identical")
                 # Slicing was expected for this track but no Chain matched this candidate,
-                # yet it is far longer than the reference — likely an uncut polyprotein whose
+                # yet it is far longer than the reference, likely an uncut polyprotein whose
                 # naming we could not match. Surface it instead of silently feeding the whole
                 # polyprotein into conservation; the user can rename the protein or drop it.
                 is_unsliced_oversized = (

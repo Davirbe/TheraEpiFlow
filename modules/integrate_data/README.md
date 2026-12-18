@@ -68,7 +68,7 @@ Off by default; opt in via the checkbox UI:
 
 - `netmhcpan_el_percentile`, `mhcflurry_presentation_percentile`: per-method percentiles for the best allele
 - `calis_score`: Calis 2013 immunogenicity index; higher is better, `> 0` means "more likely immunogenic than not"
-- `calis_immunogenic`: boolean flag for `calis_score > 0` — the cut `consensus_filter` used to make, now a column
+- `calis_immunogenic`: boolean flag for `calis_score > 0`, the cut `consensus_filter` used to make, now a column
 - `pct_identity_90`, `pct_identity_80`: additional conservation thresholds
 - `n_mutations_safe`, `n_mutations_risky`: anchor-mutation aggregation read on demand from `CONSERVATION_MUTATIONS_{track_id}.xlsx`
 - `toxinpred3_score`: ToxinPred3 probability; **higher is worse**, `≥ 0.38` is labelled `Toxin`

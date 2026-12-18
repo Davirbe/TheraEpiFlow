@@ -1,12 +1,12 @@
-"""generate_report — VIEW/FULL/AUDIT readers + per-peptide JSON builder.
+"""generate_report: VIEW/FULL/AUDIT readers + per-peptide JSON builder.
 
-Pure data prep. No Rich, no Jinja, no openpyxl writes — just pandas/json/csv
+Pure data prep. No Rich, no Jinja, no openpyxl writes, just pandas/json/csv
 reads and dict construction. Outputs the three JSON blobs the calculator
 template needs:
 
-  - epitopes_json  — one object per ★ peptide for the table/calculator
-  - project_meta_json — header/filter constants (organisms, proteins, n_*, etc.)
-  - coverage_db_json  — {population: {allele: freq}} (via coverage_db.py)
+  - epitopes_json , one object per ★ peptide for the table/calculator
+  - project_meta_json, header/filter constants (organisms, proteins, n_*, etc.)
+  - coverage_db_json : {population: {allele: freq}} (via coverage_db.py)
 """
 
 from __future__ import annotations
@@ -210,7 +210,7 @@ def collect_alleles_in_project(full_df: pd.DataFrame) -> set[str]:
 
 
 def build_coverage_payload(full_df: pd.DataFrame, populations: list[str]) -> dict:
-    """{population: {locus: {allele: freq}}} — wrapper for coverage_db.build_coverage_db.
+    """{population: {locus: {allele: freq}}}, wrapper for coverage_db.build_coverage_db.
     Per-locus grouping is required by the diploid coverage formula run in JS."""
     alleles_in_project = collect_alleles_in_project(full_df)
     return build_coverage_db(populations, alleles_in_project)

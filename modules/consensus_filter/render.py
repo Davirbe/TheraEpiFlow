@@ -70,7 +70,7 @@ def _stage_panel(
 # ── Stage renderers ───────────────────────────────────────────────────────────
 
 def _print_stage1_filtering(net_data: dict, flu_data: dict, threshold: float):
-    """Stage 1 — affinity threshold filter on the raw predictions."""
+    """Stage 1: affinity threshold filter on the raw predictions."""
     base_rows: list[list[object]] = [
         ["Input rows",         compact_num(net_data["n_raw"]),         compact_num(flu_data["n_raw"])],
         ["  removed (NaN)",    f'-{compact_num(net_data["dropped_nan"])}', f'-{compact_num(flu_data["dropped_nan"])}'],
@@ -115,7 +115,7 @@ def _print_stage2_consolidation(
     net_consolidated:   pd.DataFrame,
     flurry_consolidated: pd.DataFrame,
 ):
-    """Stage 2 — consolidation: per-allele rows collapse into one row per peptide."""
+    """Stage 2: consolidation: per-allele rows collapse into one row per peptide."""
     n_net_peptides    = len(net_consolidated)
     n_flurry_peptides = len(flurry_consolidated)
 
@@ -147,7 +147,7 @@ def _print_stage2_consolidation(
 
 
 def _print_stage3_intersection(intersection_data: dict):
-    """Stage 3 — consensus: keep only peptides flagged by BOTH tools."""
+    """Stage 3: consensus: keep only peptides flagged by BOTH tools."""
     data_table = _data_table(
         headers = ["", "Peptides"],
         rows = [
@@ -172,7 +172,7 @@ def _print_stage3_intersection(intersection_data: dict):
 
 
 def _print_stage4_immunogenicity(n_input: int, n_survivors: int):
-    """Stage 4 — Calis 2013 immunogenicity scoring. Annotates; removes nothing."""
+    """Stage 4: Calis 2013 immunogenicity scoring. Annotates; removes nothing."""
     n_discarded     = n_input - n_survivors
     pct_survived    = (n_survivors / n_input * 100) if n_input > 0 else 0.0
     pct_discarded   = 100.0 - pct_survived

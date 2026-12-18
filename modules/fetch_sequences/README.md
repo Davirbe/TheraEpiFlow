@@ -30,9 +30,9 @@ For each track (organism + protein):
 
 ### When the organism or protein name is wrong
 
-The name validators only block empty strings, control characters and path-unsafe characters — they cannot know whether an organism exists. A plausible typo therefore reaches UniProt, returns nothing, and the step raises `No results found in UniProt for "{organism}" / "{protein}"`.
+The name validators only block empty strings, control characters and path-unsafe characters. They cannot know whether an organism exists. A plausible typo therefore reaches UniProt, returns nothing, and the step raises `No results found in UniProt for "{organism}" / "{protein}"`.
 
-`execute()` never lets that propagate: it records `status='error'` in `pipeline.json` and the REPL shows the recovery panel, whose **`[e] edit track config and retry`** option reopens the track editor and re-runs the step against the corrected track. That is the intended way back from a wrong name — the step's own prompts have no "go back" key. Every candidate the search did return is also tried in turn before the step gives up, so a wrong *pick* self-corrects without any of this.
+`execute()` never lets that propagate: it records `status='error'` in `pipeline.json` and the REPL shows the recovery panel, whose **`[e] edit track config and retry`** option reopens the track editor and re-runs the step against the corrected track. That is the intended way back from a wrong name, since the step's own prompts have no "go back" key. Every candidate the search did return is also tried in turn before the step gives up, so a wrong *pick* self-corrects without any of this.
 7. **Persist** the FASTA, a registry of every candidate, and a validation report.
 
 ## Why UniProt

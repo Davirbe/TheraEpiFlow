@@ -19,7 +19,7 @@ python tests/selftest.py     # ~2 min, needs network
 
 `test_apis.py` checks the five external dependencies one by one and prints a
 pass/fail summary: Biopython Entrez, the IEDB MHC-I API, MHCFlurry 2.0,
-ToxinPred3's bundled model, and the population-coverage database. Run it first —
+ToxinPred3's bundled model, and the population-coverage database. Run it first:
 it names which dependency is broken, which the pipeline cannot do mid-run.
 
 `selftest.py` then runs all 13 steps end to end on a tiny one-track project
@@ -106,7 +106,7 @@ conda run -n TheraEpiFlow mhcflurry-downloads fetch models_class1_presentation
 **Symptom.** A step raises `ModuleNotFoundError`, or an IEDB call never
 connects.
 
-**Cause.** Almost always the wrong environment is active — dependencies were
+**Cause.** Almost always the wrong environment is active. Dependencies were
 installed into `base`, or `conda activate TheraEpiFlow` was never run in this
 terminal.
 
@@ -178,8 +178,8 @@ not show the archive.
 
 **Fix.** Pick the option the `[z]` menu labels **"Windows Downloads [recommended
 on WSL]"**, which writes straight into the Windows folder. If that option is
-absent — it needs a single Windows account under `/mnt/c/Users/` to guess from —
-type the destination by hand:
+absent, which happens unless there is a single Windows account under
+`/mnt/c/Users/` to guess from, type the destination by hand:
 
 ```bash
 /mnt/c/Users/<your-windows-username>/Downloads

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TheraEpiFlow Report — {{ project_meta.project_name }}</title>
+<title>TheraEpiFlow Report: {{ project_meta.project_name }}</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -215,7 +215,7 @@ table.mx td.mxtot{font-family:var(--mono);font-size:9px;font-weight:700;padding:
   <!-- ─── BODY (2 panes) ─────────────────────────────────── -->
   <div class="body">
 
-    <!-- LEFT — toolbar + table + pager -->
+    <!-- LEFT: toolbar + table + pager -->
     <div class="left">
       <div class="toolbar">
         <span class="tlab">Prot.</span>
@@ -251,7 +251,7 @@ table.mx td.mxtot{font-family:var(--mono);font-size:9px;font-weight:700;padding:
       </div>
     </div>
 
-    <!-- RIGHT — construct + 2 heatmaps + selected + exports -->
+    <!-- RIGHT: construct + 2 heatmaps + selected + exports -->
     <div class="right">
 
       <!-- Construct -->
@@ -289,7 +289,7 @@ table.mx td.mxtot{font-family:var(--mono);font-size:9px;font-weight:700;padding:
             </div>
           </div>
         </div>
-        <div class="seqbuild" id="seqbuild"><div class="emptyseq">no epitopes selected — click a row in the table to add</div></div>
+        <div class="seqbuild" id="seqbuild"><div class="emptyseq">no epitopes selected, click a row in the table to add</div></div>
         <div class="sztrack"><div class="szfill" id="szfill" style="width:0%"></div></div>
         <div class="szrow">
           <span class="szval" id="szval">0 aa</span>
@@ -301,16 +301,16 @@ table.mx td.mxtot{font-family:var(--mono);font-size:9px;font-weight:700;padding:
         </div>
       </div>
 
-      <!-- Distribution heatmap (org × prot) — always visible, grows as you select -->
+      <!-- Distribution heatmap (org × prot): always visible, grows as you select -->
       <div class="sec">
         <div class="stitle">
           <span>Coverage map &nbsp;<span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">organism × protein · selected epitopes</span></span>
         </div>
         <div id="distmap"></div>
         <div class="mx-legend" id="mx-legend">
-          <div class="mxl"><div class="mxldot" style="background:rgba(255,82,82,.18);border:1px solid rgba(255,82,82,.35)"></div>0 — missing</div>
-          <div class="mxl"><div class="mxldot" style="background:rgba(255,179,0,.22);border:1px solid rgba(255,179,0,.40)"></div>1 — ok</div>
-          <div class="mxl"><div class="mxldot" style="background:rgba(0,230,118,.22);border:1px solid rgba(0,230,118,.40)"></div>2+ — good</div>
+          <div class="mxl"><div class="mxldot" style="background:rgba(255,82,82,.18);border:1px solid rgba(255,82,82,.35)"></div>0: missing</div>
+          <div class="mxl"><div class="mxldot" style="background:rgba(255,179,0,.22);border:1px solid rgba(255,179,0,.40)"></div>1: ok</div>
+          <div class="mxl"><div class="mxldot" style="background:rgba(0,230,118,.22);border:1px solid rgba(0,230,118,.40)"></div>2+: good</div>
         </div>
       </div>
 
@@ -378,7 +378,7 @@ window.COVERAGE_DB  = {{ coverage_db_json  | safe }};
   let page    = 1;
   const PAGE_SIZE = 50;
 
-  // ── Coverage math — diploid per locus (mirrors population_coverage/core.py) ──
+  // ── Coverage math, diploid per locus (mirrors population_coverage/core.py) ──
   function cumulativeCoverage(unionAlleles, population){
     const lociFreq = COV[population] || {};
     const locusSum = {};
@@ -634,7 +634,7 @@ window.COVERAGE_DB  = {{ coverage_db_json  | safe }};
 
     // Preview chips
     $('#seqbuild').innerHTML = b.chips.length === 0
-      ? '<div class="emptyseq">no epitopes selected — click a row in the table to add</div>'
+      ? '<div class="emptyseq">no epitopes selected, click a row in the table to add</div>'
       : b.chips.map(c => {
           if (c.c === 'tag') return `<span class="hischip">${c.t}</span>`;
           if (c.c === 'adj') return `<span class="adjchip">${c.t}</span>`;

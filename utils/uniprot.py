@@ -1,10 +1,10 @@
 """
-Shared UniProt helpers — Chain-feature matching and entry fetch.
+Shared UniProt helpers: Chain-feature matching and entry fetch.
 
 Used by both fetch_sequences (slice the reference out of a polyprotein) and
 search_variants (slice variant candidates the same way). The matcher works on any
-dict shaped like a UniProt JSON record — a full entry (`/{accession}.json`) or a
-single search result returned with `fields=...,ft_chain` — since both expose
+dict shaped like a UniProt JSON record, a full entry (`/{accession}.json`) or a
+single search result returned with `fields=...,ft_chain`, since both expose
 `features[]` and `sequence.length`.
 """
 
@@ -50,7 +50,7 @@ def score_chain_match(protein_name: str, description: str) -> float:
     desc_tokens = desc.replace('-', ' ').split()
     if name in desc_tokens:
         return 0.95
-    # "Non-structural protein 1" ≡ "NS1" (and 2A, 4B, …) — flavivirus convention.
+    # "Non-structural protein 1" ≡ "NS1" (and 2A, 4B, …), flavivirus convention.
     nonstructural_alias = _nonstructural_protein_alias(desc)
     if nonstructural_alias and name.replace(' ', '') == nonstructural_alias:
         return 0.95
@@ -69,7 +69,7 @@ def find_chain_for_protein(uniprot_record: dict, protein_name: str) -> Optional[
     `sequence.length`). Scans features[type=='Chain'], skips the full 'Genome polyprotein'
     (and any chain spanning the whole sequence), fuzzy-matches protein_name to each Chain
     description, and returns {'start', 'end', 'description', 'score'} for the best match
-    above CHAIN_MATCH_CUTOFF — or None when nothing matches (caller keeps the full sequence).
+    above CHAIN_MATCH_CUTOFF, or None when nothing matches (caller keeps the full sequence).
     Coordinates are 1-based inclusive, as UniProt reports them."""
     if not protein_name:
         return None
@@ -89,7 +89,7 @@ def find_chain_for_protein(uniprot_record: dict, protein_name: str) -> Optional[
         end   = location.get('end', {}).get('value')
         if not isinstance(start, int) or not isinstance(end, int) or start > end:
             continue
-        # Skip a chain spanning the whole sequence — that is the polyprotein itself.
+        # Skip a chain spanning the whole sequence, that is the polyprotein itself.
         if total_length and (end - start + 1) >= total_length:
             continue
 

@@ -6,7 +6,7 @@ pipeline.json tracks progress at two levels:
   - Global:    one dict for steps that run after all tracks have completed
 
 Step keys are the bare step name (e.g. "fetch_sequences"). Older pipeline.json
-files (written before 27/04/2026) used "stepNN_<name>" prefixes — those are
+files (written before 27/04/2026) used "stepNN_<name>" prefixes, those are
 silently migrated on load by `_migrate_legacy_step_keys`.
 """
 
@@ -121,7 +121,7 @@ def set_track_step_status(
     track_entry = state["tracks"].setdefault(track_id, {"steps": {}})
     track_entry.setdefault("steps", {})[step_key] = step_entry
 
-    # Track which step name was completed most recently — purely informational.
+    # Track which step name was completed most recently, purely informational.
     if status == "done":
         track_entry["last_completed_step"] = step_key
 

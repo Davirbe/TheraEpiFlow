@@ -70,7 +70,7 @@ For an interspecific track, `search_variants` removes every sequence of the refe
 
 ### Length filter
 
-`load_fasta_sequences` keeps only variants whose length is within **±25%** of the reference (`_LENGTH_TOLERANCE` in `core.py`, applied in `io.py`). Divergent proteins whose variants differ in length — membrane proteins are the usual case — can lose every variant to this filter; the step then prints a panel naming the count and says to redo the step with the filter off. The prompt to turn it off is offered only on an interactive redo (`prompt_length_filter`), and the tolerance used is recorded in the audit as `length_filter_tolerance`.
+`load_fasta_sequences` keeps only variants whose length is within **±25%** of the reference (`_LENGTH_TOLERANCE` in `core.py`, applied in `io.py`). Divergent proteins whose variants differ in length, membrane proteins being the usual case, can lose every variant to this filter; the step then prints a panel naming the count and says to redo the step with the filter off. The prompt to turn it off is offered only on an interactive redo (`prompt_length_filter`), and the tolerance used is recorded in the audit as `length_filter_tolerance`.
 
 ## Output
 

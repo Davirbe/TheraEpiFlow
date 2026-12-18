@@ -9,7 +9,7 @@ crashing the pipeline:
   - Server timeouts
   - Connection resets mid-response
 
-Content errors (zero results, invalid input) are NOT retried — those are
+Content errors (zero results, invalid input) are NOT retried, those are
 user-facing problems the step must handle interactively.
 """
 
@@ -22,8 +22,8 @@ from typing import Callable, TypeVar
 from utils.console import console
 
 # ── Exceptions that are worth retrying ────────────────────────────────────────
-# These are transient (network, rate limit, server hiccup) — retrying often works.
-# Do NOT add ValueError, RuntimeError, etc. here — those are usually real bugs
+# These are transient (network, rate limit, server hiccup), retrying often works.
+# Do NOT add ValueError, RuntimeError, etc. here, those are usually real bugs
 # or content-level problems the step should surface to the user.
 
 TRANSIENT_NETWORK_EXCEPTIONS = (
@@ -53,11 +53,11 @@ def retry_network_call(
       attempt 1 fails → wait 2s → attempt 2 fails → wait 4s → attempt 3 fails → raise
 
     Args:
-      callable_to_execute     — zero-argument callable (use lambda to bind arguments)
-      operation_description   — short label shown in retry messages (e.g. "NCBI esearch")
-      max_attempts            — total attempts including the first (default: 3)
-      initial_backoff_seconds — first wait duration after the first failure
-      backoff_multiplier      — each subsequent wait is multiplied by this factor
+      callable_to_execute     zero-argument callable (use lambda to bind arguments)
+      operation_description   short label shown in retry messages (e.g. "NCBI esearch")
+      max_attempts            total attempts including the first (default: 3)
+      initial_backoff_seconds first wait duration after the first failure
+      backoff_multiplier      each subsequent wait is multiplied by this factor
 
     Returns:
       Whatever the callable returns.
@@ -97,5 +97,5 @@ def retry_network_call(
             time.sleep(current_backoff_seconds)
             current_backoff_seconds *= backoff_multiplier
 
-    # Unreachable — loop above either returns or raises
+    # Unreachable, loop above either returns or raises
     raise last_caught_transient_error

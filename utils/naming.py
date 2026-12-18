@@ -2,7 +2,7 @@
 Standardized file and column naming conventions for TheraEpiFlow.
 
 File naming pattern:  {STEP}_{TOOL}_{TRACK_ID}.{ext}
-Column naming pattern: {tool}_{metric}  (prefix-only — no redundant tool suffix)
+Column naming pattern: {tool}_{metric}  (prefix-only, no redundant tool suffix)
 
 Examples:
   Files:   PRED_NET_HPV16_E1.csv
@@ -50,7 +50,7 @@ COLUMN_BEST_REPRESENTATIVE             = "BEST_REPRESENTATIVE"
 # Marker written into the BEST_REPRESENTATIVE column by select_representatives
 # and consumed as a filter by every downstream step (analyze_conservation,
 # population_coverage, predict_murine, ...). Centralised here so the literal
-# character lives in one place — a future refactor may replace it with a
+# character lives in one place, a future refactor may replace it with a
 # boolean column to eliminate any CSV encoding risk.
 STAR_MARKER                            = "★"
 
@@ -74,7 +74,7 @@ def parse_track_id(track_id: str, project_config: dict) -> tuple[str, str]:
     Returns (organism_label, protein_label) for a track by reading project_config.
 
     Reads the canonical labels stored at create-project time rather than splitting
-    the string — naive split breaks on organism labels containing dashes
+    the string, naive split breaks on organism labels containing dashes
     (e.g. SARS-CoV-2_S would split as ['SARS', 'CoV', '2_S']).
 
     Falls back to the *_name fields if *_label is absent, and finally to the
@@ -168,7 +168,7 @@ def parse_hla_allele(raw: str) -> tuple[str | None, str | None]:
                            was changed (e.g. 'added missing "*"').
 
     Murine alleles (e.g. 'H-2Db') return (None, None) so the caller knows they
-    are not HLA — murine handling lives in predict_murine.
+    are not HLA, murine handling lives in predict_murine.
 
     Examples:
         parse_hla_allele('HLA-A*02:01') → ('HLA-A*02:01', None)

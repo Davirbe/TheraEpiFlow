@@ -1,6 +1,6 @@
 # cluster_epitopes
 
-Groups the screened epitopes into sequence-similarity clusters using pairwise global alignment and NetworkX graph algorithms. Every peptide that reached this point is clustered, `Toxin`-labelled ones included — see Input.
+Groups the screened epitopes into sequence-similarity clusters using pairwise global alignment and NetworkX graph algorithms. Every peptide that reached this point is clustered, `Toxin`-labelled ones included. See Input.
 
 ## What it does
 

@@ -334,7 +334,7 @@ class AnalyzeConservationStep(BaseTrackStep):
                     continue
                 rerun_step_instance.preflight_config = {target_track: str(override_path)}
                 rerun_step_instance.execute(force_rerun=False)
-            else:  # response == "l" — re-run with the length filter disabled
+            else:  # response == "l", re-run with the length filter disabled
                 rerun_step_instance._force_length_filter_off = True
                 rerun_step_instance.execute(reconfigure=True)
 
@@ -433,7 +433,7 @@ class AnalyzeConservationStep(BaseTrackStep):
                 "local FASTA after the loop completes if needed.[/yellow]"
             )
 
-        # Loud warning when the length filter wiped out every variant — common for
+        # Loud warning when the length filter wiped out every variant, common for
         # divergent proteins (e.g. membrane proteins) whose variants differ in length.
         if apply_length_filter and not records and n_excl > 0:
             console.print(Panel(

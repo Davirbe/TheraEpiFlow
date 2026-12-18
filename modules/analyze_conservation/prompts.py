@@ -95,7 +95,7 @@ def prompt_analysis_threshold(project_name: str, project_config: dict, is_rerun:
 def prompt_length_filter(is_rerun: bool = False) -> bool:
     """Whether to apply the ±length filter to variants. Default ON (returns True).
 
-    On a rerun (interactive) it offers to disable the filter — useful when a track
+    On a rerun (interactive) it offers to disable the filter, useful when a track
     errored or returned too few variants because partial/fragment sequences were dropped.
     First runs and non-interactive sessions keep the default (filter ON)."""
     if not (is_rerun and is_interactive_session()):

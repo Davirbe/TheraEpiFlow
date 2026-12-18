@@ -33,7 +33,7 @@ def _normalize_col_name(raw_name: str) -> str:
     return cleaned.replace(' ', '_').replace('#', 'num').lower()
 
 
-# ── Stage 1 — Presentation filter ─────────────────────────────────────────────
+# ── Stage 1: Presentation filter ─────────────────────────────────────────────
 
 def _load_and_filter(csv_path: Path, percentile_substrings: list, threshold: float) -> dict:
     """Loads a prediction CSV and applies sub-phase 0a (drop NaNs) and 0b (percentile ≤ threshold).
@@ -63,12 +63,12 @@ def _load_and_filter(csv_path: Path, percentile_substrings: list, threshold: flo
             f'Available columns: {list(dataframe.columns)}'
         )
 
-    # 0a — drop NaN
+    # 0a, drop NaN
     n_raw       = len(dataframe)
     df_0a       = dataframe.dropna(subset=['peptide', 'allele', percentile_column]).copy()
     n_after_nan = len(df_0a)
 
-    # 0b — apply percentile threshold
+    # 0b, apply percentile threshold
     df_0b               = df_0a[df_0a[percentile_column] <= threshold].copy()
     n_after_threshold   = len(df_0b)
 
@@ -96,7 +96,7 @@ def _consolidate(
     tool_prefix: str,
     metric_name: str,
 ) -> pd.DataFrame:
-    """Phase 1 — collapses N rows per allele into 1 row per peptide.
+    """Phase 1: collapses N rows per allele into 1 row per peptide.
 
     Output columns (prefix-only naming, contract for downstream steps):
       peptide, {tool_prefix}_best_allele, {tool_prefix}_{metric_name}_percentile (min across alleles),
@@ -135,7 +135,7 @@ def _consolidate(
 
 
 def _intersect(net_consolidated: pd.DataFrame, flurry_consolidated: pd.DataFrame) -> dict:
-    """Phase 2 — keeps peptides present in BOTH tools; returns the common-peptide DataFrame + audit counts."""
+    """Phase 2: keeps peptides present in BOTH tools; returns the common-peptide DataFrame + audit counts."""
     if net_consolidated.empty or flurry_consolidated.empty:
         return {
             'common':       pd.DataFrame(columns=['peptide']),
@@ -161,7 +161,7 @@ def _finalize(
     net_consolidated: pd.DataFrame,
     flurry_consolidated: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Phase 3 — filters each tool to common peptides and merges (column names already
+    """Phase 3: filters each tool to common peptides and merges (column names already
     follow the prefix-only convention from _consolidate)."""
     if common_peptides.empty:
         return pd.DataFrame(columns=['peptide'])
@@ -174,7 +174,7 @@ def _finalize(
     return merged
 
 
-# ── Stage 2 — Calis 2013 ─────────────────────────────────────────────────────
+# ── Stage 2: Calis 2013 ─────────────────────────────────────────────────────
 
 # Allele → anchor positions (1-based), reproduced from predict_immunogenicity.py
 # to resolve the mask without calling validate() (which uses sys.exit and reads a file).
@@ -233,7 +233,7 @@ def _apply_calis(consensus_df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     """Applies Calis 2013 grouped by netmhcpan_best_allele; returns (scored df, audit).
 
     Every peptide is kept. 'calis_immunogenic' flags score > 0, so the cut the
-    score used to make is now a column the user can sort on — Calis is one
+    score used to make is now a column the user can sort on: Calis is one
     predictor among several and a negative score is not a disqualification.
     The audit's 'survived' still counts the flagged rows, which is how many
     peptides the old filter would have let through."""

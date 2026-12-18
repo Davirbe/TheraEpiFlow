@@ -43,7 +43,7 @@ A peptide enters the candidate list when **both** presentation predictors agree.
 | TCR recognition | Calis et al. 2013, vendored locally | `calis_score`, `calis_immunogenic` | Annotation, `> 0` flagged |
 | Intrinsic toxicity | ToxinPred3 Model 1, local | `toxinpred3_score`, `toxinpred3_label` | Annotation, `≥ 0.38` labelled `Toxin` |
 
-The intersection of the two presentation predictors is the **only** cut the pipeline makes. Calis and ToxinPred3 used to remove peptides as well; both now record their verdict and pass the peptide on, because each is a single predictor applied outside the setting it was trained for — Calis is a weak discriminator for one peptide by its own paper, and ToxinPred3 was trained on free bioactive peptides rather than on a 9-mer anchored in an MHC groove. Expect a master table roughly twice as long as before, with `Toxin` and `calis_immunogenic = False` rows in it by design.
+The intersection of the two presentation predictors is the **only** cut the pipeline makes. Calis and ToxinPred3 used to remove peptides as well; both now record their verdict and pass the peptide on, because each is a single predictor applied outside the setting it was trained for. Calis is a weak discriminator for one peptide by its own paper, and ToxinPred3 was trained on free bioactive peptides rather than on a 9-mer anchored in an MHC groove. Expect a master table roughly twice as long as before, with `Toxin` and `calis_immunogenic = False` rows in it by design.
 
 Immunogenicity is still computed only for peptides that passed the binding intersection: scoring TCR contact on something that failed presentation would be wasted work.
 
@@ -84,15 +84,15 @@ Read them in this order and the rest of the codebase follows.
 | `config.py` | Every default: the HLA panel, peptide lengths and each step's thresholds. Grouped by step, with the cutoff values in comments |
 | `main.py` | The terminal interface: project menu, the per-project REPL, the step screens and the recovery panel. The only file that talks to the user outside a step |
 
-**`step_registry.py` — adding or reordering a step.** To add, remove or reorder a
+**`step_registry.py`, adding or reordering a step.** To add, remove or reorder a
 step you edit this dictionary and nothing else: no other file hardcodes step
-order. The `step_name` is used verbatim three times — as the folder name under
-`modules/`, as the key in `pipeline.json` and as the registry key — and there are
+order. The `step_name` is used verbatim three times: as the folder name under
+`modules/`, as the key in `pipeline.json` and as the registry key. There are
 no numeric prefixes anywhere, so renaming never cascades. `TRACK_STEPS` and
 `GLOBAL_STEPS` are derived from it, and `steps_matching()` is what lets you type
 any unique part of a step's name in the REPL instead of the whole thing.
 
-**`modules/base_step.py` — what a step must and may implement.** A step must
+**`modules/base_step.py`, what a step must and may implement.** A step must
 implement `run(input_data)`. It may implement four optional hooks:
 `preflight` (asked once before the per-track loop, for a question that applies to
 every track), `postflight` (once after, e.g. to offer a retry of failed tracks),
@@ -112,15 +112,15 @@ behaviour:
 The declarative class attributes (`description`, `long_description`,
 `methodology`, `references`, `data_format`, `outputs_overview`, `tips`) are what
 `main.py` renders on the screen shown before a step runs. Writing a step means
-filling those in as much as writing its logic — they are the step's
+filling those in as much as writing its logic. They are the step's
 documentation, and they live next to the code so they cannot drift from it
 unnoticed.
 
-**`config.py` — defaults, not settings.** Values here are the defaults for a
+**`config.py`, defaults rather than settings.** Values here are the defaults for a
 *new* project. Once a step runs it writes the answer it used into the project's
 own `project_config.json`, and from then on that project reuses its own value.
 Changing `config.py` therefore affects new projects and new steps, never a step
-already marked `done` — invalidation is positional (everything after the step you
+already marked `done`. Invalidation is positional (everything after the step you
 redo), not value-based.
 
 ## Installation
@@ -136,7 +136,7 @@ conda activate TheraEpiFlow
 
 `setup.sh` is self-contained: locates (or installs) conda, creates the `TheraEpiFlow` environment from `environment.yml` with Python 3.10, Biopython, MHCFlurry 2.0, ToxinPred3, scikit-learn 1.2.2, NetworkX, Rich, Pandas, matplotlib + seaborn (for heatmap/hit-chart PNGs), Jinja2, and the rest of the stack, then downloads MHCFlurry presentation models. Re-running `setup.sh` on an existing checkout updates the env in place (`conda env update --prune`).
 
-Before reporting success, `setup.sh` imports the whole dependency stack and the step registry, and exits non-zero if anything is missing — so "Setup complete!" means the environment was actually checked, not just built. If you already have conda installed somewhere unusual, point setup at it with `export CONDA_PATH=/path/to/conda-root` before running.
+Before reporting success, `setup.sh` imports the whole dependency stack and the step registry, and exits non-zero if anything is missing, so "Setup complete!" means the environment was actually checked, not just built. If you already have conda installed somewhere unusual, point setup at it with `export CONDA_PATH=/path/to/conda-root` before running.
 
 ### Known constraints (do not bump these pins lightly)
 
@@ -152,7 +152,7 @@ If you upgrade any of these, the affected step will fail at import or at first c
 
 ### Troubleshooting
 
-> A more comprehensive list of installation pitfalls observed across user
+> A fuller list of installation pitfalls observed across user
 > machines (WSL env activation, `conda` already installed, `~/Downloads` vs
 > `/mnt/c/Users/…/Downloads`, RAM allocation under WSL2, etc.) lives in
 > [`TROUBLESHOOTING.md`](TROUBLESHOOTING.md). Start there if anything below
@@ -243,8 +243,8 @@ If everything in `setup.sh` ran cleanly, check the five external dependencies on
 
 ```bash
 conda activate TheraEpiFlow
-python tests/test_apis.py     # ~1 min — names the broken dependency, if any
-python tests/selftest.py      # ~2-3 min — runs all 13 steps
+python tests/test_apis.py     # ~1 min, names the broken dependency if any
+python tests/selftest.py      # ~2-3 min, runs all 13 steps
 ```
 
 Run `test_apis.py` first when something is wrong: a failing pipeline step can only report *that* it failed, while this names *which* dependency is unreachable. Each file in `tests/` and every flag it takes is documented in [`tests/README.md`](tests/README.md).
@@ -255,7 +255,7 @@ If a step fails, its error message points at the underlying issue. Start there, 
 
 The project remains on disk afterward at `projects/bench_selftest/` so you can inspect intermediate files and open the generated HTML report in a browser.
 
-The two helpers the self-test is built from are importable on their own: `tests/seed_project.py` creates a configured project non-interactively (`--preset` picks one of the built-in track sets) and `tests/run_replicate.py` runs every step of an existing project while recording per-step timings. Together they are how you script a run without the REPL — see [`tests/README.md`](tests/README.md).
+The two helpers the self-test is built from are importable on their own: `tests/seed_project.py` creates a configured project non-interactively (`--preset` picks one of the built-in track sets) and `tests/run_replicate.py` runs every step of an existing project while recording per-step timings. Together they are how you script a run without the REPL. See [`tests/README.md`](tests/README.md).
 
 ## How a project is organized
 
@@ -321,17 +321,17 @@ Two stages.
 
 Stage 1 keeps only peptides predicted as presented by both NetMHCpan and MHCFlurry. Per-peptide aggregation collapses N rows (one per allele) into one row per peptide, recording the best allele and the joined HLA list.
 
-Stage 2 scores the surviving peptides with the vendored Calis 2013 implementation — locally, with no API call — and records `calis_score` plus the boolean `calis_immunogenic` (`score > 0`). No peptide is removed.
+Stage 2 scores the surviving peptides with the vendored Calis 2013 implementation, locally and with no API call, and records `calis_score` plus the boolean `calis_immunogenic` (`score > 0`). No peptide is removed.
 
 Audit files preserve every intermediate state for reproducibility.
 
 ### screen_toxicity
 
-Loads the ToxinPred3 Model 1 (AAC + DPC features, Extra Trees) once with joblib and predicts in memory, no temporary files or subprocess. Computes the ML score and the calibrated PPV. Default cutoff is 0.38, and at or above it the peptide is **labelled** `Toxin` — not removed. Rows with non-canonical residues (`B`, `J`, `O`, `U`, `X`, `Z`) are dropped before predicting, because the encoder cannot represent them. Outputs the full labelled table, which the next step reads, plus a safe-only table kept for reference. See `modules/screen_toxicity/README.md`.
+Loads the ToxinPred3 Model 1 (AAC + DPC features, Extra Trees) once with joblib and predicts in memory, no temporary files or subprocess. Computes the ML score and the calibrated PPV. Default cutoff is 0.38, and at or above it the peptide is **labelled** `Toxin`, not removed. Rows with non-canonical residues (`B`, `J`, `O`, `U`, `X`, `Z`) are dropped before predicting, because the encoder cannot represent them. Outputs the full labelled table, which the next step reads, plus a safe-only table kept for reference. See `modules/screen_toxicity/README.md`.
 
 ### cluster_epitopes
 
-Groups the screened epitopes — `Toxin`-labelled ones included — by pairwise sequence identity using Biopython global alignment and NetworkX. Three methods available; `cluster_break` is the default.
+Groups the screened epitopes, `Toxin`-labelled ones included, by pairwise sequence identity using Biopython global alignment and NetworkX. Three methods available; `cluster_break` is the default.
 
 `cluster_break` starts from connected components and iteratively removes the minimum-weight edge from any component whose average intra-cluster similarity falls below the threshold. This avoids "bridge" groupings where peptides with distinct TCR recognition land in the same cluster. It matters because pMHC-TCR recognition is highly sensitive to anchor position differences.
 

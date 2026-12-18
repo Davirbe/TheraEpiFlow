@@ -2,12 +2,12 @@
 
 Two entry points share the same per-file renderers:
 
-  - `browse_step_outputs(output_descriptions)` — the **per-step popup**
+  - `browse_step_outputs(output_descriptions)`, the **per-step popup**
     invoked from `BaseTrackStep.execute()` and `BaseGlobalStep.execute()`
     right after a step finishes. Shows a numbered table of artifacts the
     step declared via `describe_outputs()`.
 
-  - `run_project_browser(project_name)` — the **standalone browser** bound
+  - `run_project_browser(project_name)`, the **standalone browser** bound
     to the `[b]` REPL key. Opens a top-level chooser (Project outputs /
     Downloads / Tracks) so master tables, REPORT html and tar.gz archives
     are reachable without scripting paths by hand.
@@ -527,9 +527,9 @@ def run_project_browser(project_name: str) -> None:
     Interactive on-demand browser for everything under `projects/{project_name}/`.
 
     Top-level chooser:
-        [1] Project outputs  (data/output/ — master tables + REPORT html)
-        [2] Downloads        (downloads/   — tar.gz archives, if any)
-        [3] Tracks           (data/intermediate/ — per-track per-phase files)
+        [1] Project outputs  (data/output/, master tables + REPORT html)
+        [2] Downloads        (downloads/: tar.gz archives, if any)
+        [3] Tracks           (data/intermediate/, per-track per-phase files)
 
     Inside Tracks: Track → Phase folder → Files → Header preview.
     Press 'b' to step back, 'q' (or Enter at the top) to leave.
@@ -591,7 +591,7 @@ def run_project_browser(project_name: str) -> None:
                 return
             continue
 
-        # ── section_kind == "tracks" — pick a track ──────────────────────────
+        # ── section_kind == "tracks", pick a track ──────────────────────────
         _render_numbered_menu(
             title="File browser: tracks",
             breadcrumb=f"{project_name} / intermediate /",

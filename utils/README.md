@@ -40,9 +40,9 @@ One-line wrapper around `pandas.DataFrame.to_csv` that all user-facing CSVs go t
 
 ## demo.py
 
-The guided demo offered by the main menu. Seeds a throwaway `demo_hpv16_e7` project (HPV16 E7, 98 aa — the fastest realistic target) and runs all 13 steps end to end, so a new user sees every step produce output without filling in the project wizard first.
+The guided demo offered by the main menu. Seeds a throwaway `demo_hpv16_e7` project (HPV16 E7, 98 aa, the fastest realistic target) and runs all 13 steps end to end, so a new user sees every step produce output without filling in the project wizard first.
 
-It doubles as an environment check: the steps run in order and, when one fails, the run stops at that step and names it, pointing at `TROUBLESHOOTING.md` rather than failing obscurely further down. That makes it the cheapest first thing to try on a machine where the install is in doubt — cheaper than `selftest.py`, because it is the real interactive path.
+It doubles as an environment check: the steps run in order and, when one fails, the run stops at that step and names it, pointing at `TROUBLESHOOTING.md` rather than failing obscurely further down. That makes it the cheapest first thing to try on a machine where the install is in doubt, cheaper than `selftest.py`, because it is the real interactive path.
 
 | Function | Purpose |
 |---|---|
@@ -61,7 +61,7 @@ Asks for scope (whole project or one step), an opt-in for the heavy `predictions
 |---|---|
 | `offer_download_menu(project_name)` | Runs the whole flow; returns the written archive's path, or `None` if the user backed out |
 
-WSL detection is the part worth knowing about: `_is_running_under_wsl()` checks `/proc/version`, `WSLENV` and `/proc/sys/fs/binfmt_misc/WSLInterop`, and `_windows_downloads_under_wsl()` then offers `/mnt/c/Users/<user>/Downloads`. When the Linux and Windows usernames differ it scans `/mnt/c/Users/` and gives up if more than one real account is there — the user then types the path. `TROUBLESHOOTING.md` documents that case, because an archive written to the Linux `~/Downloads` is invisible to Explorer and looks lost.
+WSL detection is the part worth knowing about: `_is_running_under_wsl()` checks `/proc/version`, `WSLENV` and `/proc/sys/fs/binfmt_misc/WSLInterop`, and `_windows_downloads_under_wsl()` then offers `/mnt/c/Users/<user>/Downloads`. When the Linux and Windows usernames differ it scans `/mnt/c/Users/` and gives up if more than one real account is there, leaving the user to type the path. `TROUBLESHOOTING.md` documents that case, because an archive written to the Linux `~/Downloads` is invisible to Explorer and looks lost.
 
 ## fasta_utils.py
 

@@ -1,4 +1,4 @@
-"""integrate_data — XLSX writers.
+"""integrate_data: XLSX writers.
 
 Two writers share the canonical TheraEpiFlow palette already used by
 select_representatives, analyze_conservation, and population_coverage. Kept
@@ -138,7 +138,7 @@ def _autosize_columns(
 # ── MASTER_TABLE_FULL ─────────────────────────────────────────────────────────
 
 def write_full_xlsx(full_df: pd.DataFrame, output_path: Path) -> None:
-    """Writes MASTER_TABLE_FULL — every column, gray header, freeze A2, no
+    """Writes MASTER_TABLE_FULL: every column, gray header, freeze A2, no
     cell coloring (the FULL table is a research-grade dump, not a presentation
     surface)."""
     wb = Workbook()

@@ -1,16 +1,16 @@
-"""generate_report — IEDB pickle reduction for in-browser coverage math.
+"""generate_report: IEDB pickle reduction for in-browser coverage math.
 
 The HTML report needs to compute cumulative population coverage every time
 the user selects or deselects an epitope. Doing that on every click via HTTP
 would defeat the offline guarantee. The cheap alternative: bake a small JSON
 inline into the HTML and let JS run the diploid formula directly.
 
-The shape is `{population: {locus: {allele: frequency}}}` — alleles grouped
+The shape is `{population: {locus: {allele: frequency}}}`, alleles grouped
 by their HLA locus (HLA-A, HLA-B, HLA-C, ...). Grouping is required because
 the diploid coverage formula sums frequencies WITHIN each locus first
 (`q_locus = Σ f_allele`), applies `p_locus = 1 - (1 - q_locus)²`, then
 combines across loci (`1 - Π_locus (1 - p_locus)`). A flat
-`{allele: freq}` map cannot reproduce this — see
+`{allele: freq}` map cannot reproduce this. See
 `modules/population_coverage/core.py:_compute_epitope_coverage` for the
 reference implementation.
 

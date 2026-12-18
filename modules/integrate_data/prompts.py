@@ -1,4 +1,4 @@
-"""integrate_data — VIEW customization UI.
+"""integrate_data: VIEW customization UI.
 
 Rich-based numbered-list toggle prompt. No external deps beyond Rich.
 
@@ -61,7 +61,7 @@ def _render_catalog(catalog: list[dict], selected: set[str]) -> None:
 def prompt_view_customization(catalog: list[dict]) -> list[str]:
     """Interactive flow: ask Y/n for default; on n, render checkboxes + take toggles.
 
-    In non-interactive sessions (no TTY), returns the default selection silently —
+    In non-interactive sessions (no TTY), returns the default selection silently,
     this lets `--step integrate_data` pipelines work without prompting.
     """
     if not is_interactive_session():

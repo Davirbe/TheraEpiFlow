@@ -22,7 +22,7 @@ Frequencies are normalised per locus when the raw locus total exceeds 1.0 (match
 
 ### Which loci enter the product
 
-Only the loci the epitope actually binds. `_compute_epitope_coverage` sums frequencies into `locus_frequency_sum` **keyed by the loci of the matched alleles**, and the product runs over that dict. A locus present in the frequency database but absent from the project's allele panel — HLA-E and HLA-G are the usual examples — therefore never enters the denominator and cannot dilute the result. Per-locus normalisation is likewise computed within each locus, so those loci do not affect HLA-A/-B/-C either.
+Only the loci the epitope actually binds. `_compute_epitope_coverage` sums frequencies into `locus_frequency_sum` **keyed by the loci of the matched alleles**, and the product runs over that dict. A locus present in the frequency database but absent from the project's allele panel, as HLA-E and HLA-G usually are, therefore never enters the denominator and cannot dilute the result. Per-locus normalisation is likewise computed within each locus, so those loci do not affect HLA-A/-B/-C either.
 
 Worth stating because the opposite is a natural assumption: a reviewer asking whether unused loci depress the reported coverage can be answered from these two facts, with no change to the code.
 

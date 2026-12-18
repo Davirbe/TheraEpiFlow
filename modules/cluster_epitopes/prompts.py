@@ -63,7 +63,7 @@ def _ask_clustering_params(project_name: str, project_config: dict, is_rerun: bo
             break
         console.print("[yellow]  Must be > 0 and ≤ 1.[/yellow]")
 
-    # Method panel rendered AFTER threshold is confirmed — bundling them confused users.
+    # Method panel rendered AFTER threshold is confirmed, bundling them confused users.
     console.print(Panel(
         "[bold]Step 2 of 2: Clustering method[/bold]\n\n"
         "  [cyan][1][/cyan] cluster_break   cohesive clusters, no bridge groupings [bold](recommended)[/bold]\n"

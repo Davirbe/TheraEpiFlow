@@ -37,7 +37,7 @@ from typing import Optional
 # has a stale conda env (created before we pinned `setuptools<81`) the failure
 # happens deep inside an import chain and the user sees an opaque traceback.
 # Detect it here, exit early with an actionable message. We use find_spec
-# instead of importing — importing pkg_resources triggers its own deprecation
+# instead of importing, importing pkg_resources triggers its own deprecation
 # UserWarning, which is exactly what we are trying to keep quiet.
 import importlib.util as _importlib_util
 
@@ -273,7 +273,7 @@ def _render_pre_step_page(step_class) -> None:
 def _render_compact_intro(step_class, step_name: str) -> None:
     """Renders a one-line summary panel for a step the user has already seen
     the full intro for. Replaces the (much taller) `_render_pre_step_page` on
-    reruns — keeps the screen focused on execution.
+    reruns, which keeps the screen focused on execution.
 
     The hint at the end tells the user how to get the full intro back via
     `--help` on the CLI or the `?` key in the REPL menu.
@@ -366,7 +366,7 @@ def _run_project_menu_loop():
     Interactive project menu shown after the welcome page when the user runs
     `python main.py` with no arguments. Loops until the user chooses [q]uit,
     so destructive actions (delete) return to the menu instead of exiting the
-    program — which was the previous CLI-only behaviour.
+    program, which was the previous CLI-only behaviour.
     """
     while True:
         console.clear()
@@ -664,7 +664,7 @@ def _build_global_steps_status_table(project_name: str, current_step: Optional[s
     generate_report, ...). One row per global step with its execution status.
 
     When `current_step` matches a global step, its row is prefixed with a
-    bold cyan ► — visual cue for "this is what's next / running".
+    bold cyan ►, visual cue for "this is what's next / running".
     """
     table = Table(box=box.SIMPLE, show_header=True, header_style='bold')
     table.add_column('Project-wide step', style='cyan', no_wrap=True, min_width=22)
@@ -797,7 +797,7 @@ def _find_next_pending_step(project_name: str) -> Optional[str]:
 def _find_track_current_step(project_name: str, track_id: str) -> Optional[str]:
     """First implemented per-track step not yet 'done' for this track, or None
     when every implemented track step is done. Per-track variant of
-    `_find_next_pending_step` — surfaces where each track individually sits."""
+    `_find_next_pending_step`, surfaces where each track individually sits."""
     for step_name in TRACK_STEPS:
         if not _step_is_implemented(step_name):
             continue
@@ -822,7 +822,7 @@ def _find_last_completed_step(project_name: str) -> Optional[str]:
     return last_completed_step_name
 
 
-# ── Interactive session — core loop ───────────────────────────────────────────
+# ── Interactive session, core loop ───────────────────────────────────────────
 
 def _run_step_interactively(
     step_name: str,
@@ -834,13 +834,13 @@ def _run_step_interactively(
     """
     Runs one step (for all tracks if track-type, once if global).
     Returns an outcome keyword used by the REPL:
-      'completed'        — ran successfully for everything
-      'not_implemented'  — step has no class yet
-      'had_errors'       — at least one track/global failed
-      'aborted'          — user aborted after an error
+      'completed'         ran successfully for everything
+      'not_implemented'   step has no class yet
+      'had_errors'        at least one track/global failed
+      'aborted'           user aborted after an error
 
     `reconfigure` runs regardless of cached status and re-offers config edits.
-    `only_tracks` (when given) restricts a track step to those track ids — used by
+    `only_tracks` (when given) restricts a track step to those track ids, used by
     the 'retry' command to target one or more specific tracks.
     """
     project_config = load_project_config(project_name)
@@ -888,7 +888,7 @@ def _run_step_interactively(
             )
         return 'completed'
 
-    # Track step — iterate all tracks (or only the ones requested by 'retry')
+    # Track step, iterate all tracks (or only the ones requested by 'retry')
     defined_track_ids = list(project_config.get('tracks', {}).keys())
     if only_tracks:
         defined_track_ids = [t for t in defined_track_ids if t in only_tracks]
@@ -1043,7 +1043,7 @@ def _handle_step_failure(
         console.print(f'[dim]Unrecognized option. Try {valid_keys}.[/dim]')
 
 
-# ── Interactive session — main REPL ───────────────────────────────────────────
+# ── Interactive session, main REPL ───────────────────────────────────────────
 
 def command_interactive_session(project_name: str):
     """
@@ -1335,9 +1335,9 @@ def _invalidate_downstream(
     Global target: that global step and any later global steps only.
 
     Invalidation deletes the files each step declared via describe_outputs()
-    one-by-one — never a recursive rmtree, because steps share intermediate
+    one-by-one, never a recursive rmtree, because steps share intermediate
     subdirs (e.g. cluster_epitopes and select_representatives both write to
-    clusters/) — then drops the step's pipeline.json status so it re-runs.
+    clusters/), then drops the step's pipeline.json status so it re-runs.
 
     Returns a summary dict with the step/track sets, the file count, and any
     deletion failures (deletion is best-effort and never aborts mid-cascade)."""
@@ -1430,7 +1430,7 @@ def _redo_from_step(project_name: str):
 
     Because per-step configuration (HLA list, thresholds, cluster method, …) is
     shared across tracks, a per-track rewind invalidates that step onwards for
-    EVERY track and both global steps — keeping the final integrated data
+    EVERY track and both global steps, keeping the final integrated data
     internally consistent."""
     project_config    = load_project_config(project_name)
     defined_track_ids = list(project_config.get('tracks', {}).keys())

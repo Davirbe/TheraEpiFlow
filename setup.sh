@@ -5,7 +5,7 @@ ENV_NAME="TheraEpiFlow"
 MINICONDA_DEFAULT_PATH="$HOME/miniconda3"
 
 echo ""
-echo "=== TheraEpiFlow — Setup ==="
+echo "=== TheraEpiFlow Setup ==="
 echo ""
 
 # ── Step 1: Find or install conda ────────────────────────────────────────────
@@ -64,7 +64,7 @@ if [ -z "$CONDA_BIN" ]; then
     esac
     echo ""
     echo "Miniconda installed at: $MINICONDA_DEFAULT_PATH"
-    echo "NOTE: open a NEW terminal before 'conda activate' — the shell that ran"
+    echo "NOTE: open a NEW terminal before 'conda activate'. The shell that ran"
     echo "      this script has not read the new init block yet."
 else
     echo "conda found: $("$CONDA_BIN" --version)  [$CONDA_BIN]"
@@ -99,7 +99,7 @@ fi
 
 MODELS_OK=1
 if [ "$MODELS_PRESENT" -eq 1 ]; then
-    echo "MHCFlurry presentation models already downloaded — skipping."
+    echo "MHCFlurry presentation models already downloaded, skipping."
 else
     echo "Downloading MHCFlurry 2.0 presentation models (~500 MB)..."
     set +e
@@ -118,7 +118,7 @@ fi
 # ── Step 4: Verify the install ───────────────────────────────────────────────
 #
 # Without this, "Setup complete!" is a claim nobody checked. Imports only: no
-# network, a few seconds. Use `python -c`, not a heredoc — `conda run` does not
+# network, a few seconds. Use `python -c`, not a heredoc, because `conda run` does not
 # forward stdin, so a heredoc would exit 0 having run nothing at all.
 
 echo ""

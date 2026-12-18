@@ -28,7 +28,7 @@ _INFORMATIVE_RANKS   = frozenset({
 
 def _fetch_taxonomy_lineage(tax_id: int) -> list[dict]:
     """Returns genus/family/order ancestors for tax_id from UniProt, closest-first.
-    Returns [] on any failure — non-critical, just skips the family prompt."""
+    Returns [] on any failure, non-critical, just skips the family prompt."""
     try:
         resp = http_get(
             UNIPROT_TAXONOMY_URL.format(tax_id=tax_id), max_attempts=2,
@@ -51,7 +51,7 @@ def _fetch_taxonomy_lineage(tax_id: int) -> list[dict]:
 
 
 def _validate_variant(record: SeqRecord) -> tuple[bool, str]:
-    """Lenient validation for variants (conservation, not binding) — rejects only empty seqs
+    """Lenient validation for variants (conservation, not binding), rejects only empty seqs
     or all-ambiguous residues. Short sequences (< 50 aa) pass; caller emits a warning."""
     seq = str(record.seq).upper().strip()
     if not seq:
@@ -80,8 +80,8 @@ def _build_candidates(
     """Builds candidate dicts from raw UniProt results.
 
     When should_slice_variants is set, each candidate that is a polyprotein (has a Chain
-    feature matching protein_name) is sliced down to that mature chain — the same
-    treatment fetch_sequences applies to the reference — so identity is computed
+    feature matching protein_name) is sliced down to that mature chain, the same
+    treatment fetch_sequences applies to the reference, so identity is computed
     chain-vs-chain rather than chain-vs-polyprotein. Candidates with no matching Chain
     keep their full sequence."""
     candidates = []
@@ -139,7 +139,7 @@ def _genotype_label(candidate: dict) -> str:
 
 def _group_candidates_by_genotype(candidates: list[dict]) -> dict[int, list[dict]]:
     """Groups candidates by genotype (organism tax_id), preserving input order.
-    Returns {tax_id: [candidates]} — each bucket is one genotype (e.g. one HPV type)."""
+    Returns {tax_id: [candidates]}, one bucket per genotype (e.g. one HPV type)."""
     groups: dict[int, list[dict]] = {}
     for candidate in candidates:
         groups.setdefault(candidate.get("tax_id", 0), []).append(candidate)
@@ -173,7 +173,7 @@ def _search_uniprot_variants(
     """Searches UniProt for protein variants, including sequence data.
 
     When should_slice_variants is set, also requests Chain features (ft_chain) so
-    polyprotein candidates can be sliced down to their mature chain — see
+    polyprotein candidates can be sliced down to their mature chain. See
     _build_candidates / _slice_candidate_to_chain."""
     fields = "accession,reviewed,protein_name,organism_name,organism_id,length,sequence"
     if should_slice_variants:
@@ -212,7 +212,7 @@ def _search_uniprot_variants(
 
 def _compute_identity(seq_a: str, seq_b: str) -> float:
     """Returns percent identity (0–100) via global alignment (match=1, gaps=0).
-    Denominator is min(len_a, len_b) — a short fragment that perfectly matches its region
+    Denominator is min(len_a, len_b), a short fragment that perfectly matches its region
     in a longer sequence scores 100% instead of being penalised by max(). The right metric
     when comparing full proteins to fragments or to proteins of different lengths."""
     aligner = PairwiseAligner()

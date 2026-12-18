@@ -1,7 +1,7 @@
 # tests/
 
 Four files. Two you run to check an install, two the first one is built from.
-None of them is a pytest suite — they are plain scripts, run directly.
+None of them is a pytest suite. They are plain scripts, run directly.
 
 | File | What it is |
 |---|---|
@@ -51,7 +51,7 @@ Two things worth knowing before you run it:
   to see what a finished run produces.
 
 It redirects stdin to `/dev/null` so every interactive prompt falls back to its
-default instead of blocking — which is also why a successful self-test does not
+default instead of blocking. That is also why a successful self-test does not
 prove the prompts work, only that the pipeline does.
 
 ## seed_project.py
@@ -95,7 +95,7 @@ proves every step still imports before you spend minutes discovering otherwise.
 
 ## What is not here
 
-Instrumentation that characterizes the pipeline for the thesis — replicate
-experiments, metric collection and chart generation — is deliberately not part of
+Instrumentation that characterizes the pipeline for the thesis (replicate
+experiments, metric collection and chart generation) is deliberately not part of
 this repository. It measures the pipeline rather than testing it, and running it
 takes hours.

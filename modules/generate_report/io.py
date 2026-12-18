@@ -1,4 +1,4 @@
-"""generate_report — Jinja2 HTML render.
+"""generate_report: Jinja2 HTML render.
 
 Single render function that pulls the calculator template and inlines the
 three datasets the JS expects on `window.*`: per-peptide records, project
@@ -26,7 +26,7 @@ def render_report(
     """Renders calculator.html.j2 to `output_html_path` with every dataset inlined.
 
     `full_df` is accepted for backwards compatibility with the step's call site
-    but no longer used — the in-browser downloads (TSV / FASTA / matrix) derive
+    but no longer used. The in-browser downloads (TSV / FASTA / matrix) derive
     everything they need from the per-peptide payload.
     """
     jinja_env = Environment(

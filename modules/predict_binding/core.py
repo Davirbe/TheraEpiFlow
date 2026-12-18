@@ -5,7 +5,7 @@ MHCFlurry warning suppression lives here because the lazy tensorflow import
 happens inside the MHCFlurry runner.
 """
 
-# Silence TF/Keras/MHCFlurry noise — env vars MUST be set before tensorflow's
+# Silence TF/Keras/MHCFlurry noise, env vars MUST be set before tensorflow's
 # first import (which happens lazily inside _run_mhcflurry_with_progress).
 import logging as _logging_module
 import os as _os_module
@@ -49,7 +49,7 @@ def _run_netmhcpan_iedb_silent(
     hla_alleles:      list[str],
     peptide_lengths:  list[int],
 ) -> pd.DataFrame:
-    """Pure HTTP worker — emits no console output.
+    """Pure HTTP worker: emits no console output.
     Designed to run in a worker thread while the main thread drives the Progress display.
 
     Returns DataFrame with columns: allele, peptide, netmhcpan_el_score,
@@ -196,12 +196,12 @@ def _run_mhcflurry_with_progress(
     """Loads MHCFlurry models and predicts presentation for every (peptide, allele) pair.
     Each load/predict is wrapped in capture_fd_output to silence TF/Keras INFO logs;
     captured text is returned alongside the dataframe for error reporting.
-    The predictor is loaded once per process (see _get_presentation_predictor) — only
+    The predictor is loaded once per process (see _get_presentation_predictor), only
     the first call pays the TensorFlow load cost.
     Updates progress_handle[progress_task_id] after each allele.
 
     Returns (flurry_dataframe, captured_text, timing) where timing is
-    {"load_seconds": float, "predict_seconds": float} — load_seconds is 0.0 when the
+    {"load_seconds": float, "predict_seconds": float}, load_seconds is 0.0 when the
     predictor was already cached from an earlier call/step."""
     captured_chunks: list[str] = []
 
@@ -209,7 +209,7 @@ def _run_mhcflurry_with_progress(
     progress_handle.update(
         progress_task_id,
         description=(
-            "loading TensorFlow models — please don't press keys"
+            "loading TensorFlow models, please don't press keys"
             if is_first_load
             else "reusing cached models"
         ),

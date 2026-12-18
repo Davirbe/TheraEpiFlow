@@ -2,7 +2,7 @@
 
 Creates a fully configured TheraEpiFlow project programmatically so that
 every wizard is skipped at run time. Reuses the production helpers from
-`utils.project_manager` — only the interactive prompts are bypassed.
+`utils.project_manager`, only the interactive prompts are bypassed.
 
 Each replicate gets its own project folder under `projects/bench_*` so that
 the cache from one replicate cannot bleed into another (and so wall-clock
@@ -176,7 +176,7 @@ def seed_project(
     """Create projects/{project_name} fully configured for a headless run.
 
     Returns the project name. If `overwrite` is True and the project already
-    exists, it is deleted first (use cautiously — irreversible).
+    exists, it is deleted first (use cautiously, irreversible).
     """
     if not tracks:
         raise ValueError("seed_project requires at least one TrackSpec.")
@@ -197,7 +197,7 @@ def seed_project(
         track_id = build_track_id(spec.organism_label, spec.protein_label)
         if track_id in seen_ids:
             raise ValueError(
-                f"Duplicate track_id '{track_id}' — use a different organism_label suffix "
+                f"Duplicate track_id '{track_id}', use a different organism_label suffix "
                 f"(e.g. H16A / H16B / H16C) for replicates of the same organism+protein."
             )
         seen_ids.add(track_id)
@@ -226,7 +226,7 @@ def seed_project(
 
 
 def destroy_project(project_name: str, missing_ok: bool = True) -> None:
-    """Permanent removal — wrapper around utils.project_manager.delete_project()."""
+    """Permanent removal: wrapper around utils.project_manager.delete_project()."""
     if not (PROJECTS_DIR / project_name).exists():
         if missing_ok:
             return
@@ -268,7 +268,7 @@ def main() -> None:
     )
     cfg = load_project_config(name)
     track_count = len(cfg["tracks"])
-    print(f"Seeded projects/{name} — preset '{args.preset}' with {track_count} track(s).")
+    print(f"Seeded projects/{name}, preset '{args.preset}' with {track_count} track(s).")
 
 
 if __name__ == "__main__":

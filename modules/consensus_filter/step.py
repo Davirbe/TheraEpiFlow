@@ -128,7 +128,7 @@ class ConsensusFilterStep(BaseTrackStep):
             box=box.ROUNDED, border_style='cyan',
         ))
 
-        # 3. Phase 0 — load + drop NaN + apply threshold
+        # 3. Phase 0, load + drop NaN + apply threshold
         net_data = _load_and_filter(net_csv, _NET_PERCENTILE_SUBSTRINGS,    threshold)
         flu_data = _load_and_filter(flu_csv, _FLURRY_PERCENTILE_SUBSTRINGS, threshold)
 
@@ -145,7 +145,7 @@ class ConsensusFilterStep(BaseTrackStep):
 
         _print_stage1_filtering(net_data, flu_data, threshold)
 
-        # 4. Phase 1 — consolidate per peptide
+        # 4. Phase 1, consolidate per peptide
         net_consolidated    = _consolidate(net_data['df_0b'], net_data['pct_col'], 'netmhcpan', 'el')
         flurry_consolidated = _consolidate(flu_data['df_0b'], flu_data['pct_col'], 'mhcflurry', 'presentation')
 
@@ -154,18 +154,18 @@ class ConsensusFilterStep(BaseTrackStep):
 
         _print_stage2_consolidation(net_data, flu_data, net_consolidated, flurry_consolidated)
 
-        # 5. Phase 2 — intersect between tools
+        # 5. Phase 2, intersect between tools
         intersection = _intersect(net_consolidated, flurry_consolidated)
         write_user_facing_csv(intersection['common'], output_dir / '2_intersection.csv')
 
         _print_stage3_intersection(intersection)
 
-        # 6. Phase 3 — build final table
+        # 6. Phase 3, build final table
         consensus_df  = _finalize(intersection['common'], net_consolidated, flurry_consolidated)
         consensus_csv = output_dir / get_step_filename("CONSENSUS", self.track_id)
         write_user_facing_csv(consensus_df, consensus_csv)
 
-        # 7. Calis 2013 immunogenicity — scores and flags, never removes.
+        # 7. Calis 2013 immunogenicity, scores and flags, never removes.
         scored_df, calis_audit = _apply_calis(consensus_df)
         flush_stdin()
 

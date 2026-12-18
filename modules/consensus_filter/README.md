@@ -31,7 +31,7 @@ Under `data/intermediate/{track_id}/predictions/`:
 
 Asked once and saved to `project_config["consensus_threshold"]`. **One** value, applied to both tools: `run()` passes the same threshold to `_load_and_filter` for the NetMHCpan table and for the MHCFlurry table.
 
-The prompt offers `2.0` (strong + weak binders, default), `0.5` (strong only) or a custom value, and those numbers are literals in `prompts.py` — the `config.py` constants below are not read by this step. On an interactive redo the saved value is offered for editing; any other re-run reuses it silently.
+The prompt offers `2.0` (strong + weak binders, default), `0.5` (strong only) or a custom value, and those numbers are literals in `prompts.py`, and the `config.py` constants below are not read by this step. On an interactive redo the saved value is offered for editing; any other re-run reuses it silently.
 
 ## Algorithm: five-phase trace
 
@@ -86,7 +86,7 @@ The file `modules/consensus_filter/predict_immunogenicity.py` is **vendored verb
 
 The score combines per-position amino-acid contributions weighted by an anchor mask. **Do not modify the body of `predict_immunogenicity.py`**. It is the reference implementation and any deviation breaks comparability with IEDB-published scores. Bug fixes (e.g. Python compatibility) are allowed; algorithm changes are not.
 
-Calis 2013 runs **locally**, from the vendored file — there is no API call. Citation for scoring immunogenicity after presentation:
+Calis 2013 runs **locally**, from the vendored file, with no API call. Citation for scoring immunogenicity after presentation:
 
 > Bui H-H, Sidney J, Dinh K, Southwood S, Newman MJ, Sette A. *Predicting population coverage of T-cell epitope-based diagnostics and vaccines.* BMC Bioinformatics. 2006;7:153. (For the broader IEDB workflow rationale.)
 

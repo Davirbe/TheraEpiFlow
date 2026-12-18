@@ -1,16 +1,16 @@
 """
 Base classes for all pipeline steps.
 
-The pipeline has 14 steps — 11 per-track (BaseTrackStep, run once per sequence
-track) plus 3 global (BaseGlobalStep, run once after every per-track step is
+The pipeline has 13 steps: 11 per-track (BaseTrackStep, run once per sequence
+track) plus 2 global (BaseGlobalStep, run once after every per-track step is
 done on every track). The split is enforced by step_type in STEP_REGISTRY.
 
 Contract: execute() NEVER raises. It returns a status dict so the caller
-(the interactive REPL in main.py) can decide what to do next — retry, skip,
+(the interactive REPL in main.py) can decide what to do next: retry, skip,
 go back, etc. Exceptions are caught, logged in pipeline.json as 'error',
 and surfaced via the returned dict.
 
-A step marked 'error' in pipeline.json is NOT treated as blocking — the next
+A step marked 'error' in pipeline.json is NOT treated as blocking. The next
 run will try it again. Only 'done' is honored as cache.
 """
 
@@ -57,7 +57,7 @@ class BaseTrackStep(ABC):
     """
     Base for per-track steps. Runs once per sequence track with the same project config.
 
-    Step identity is the `step_name` only — there is no numeric prefix anywhere
+    Step identity is the `step_name` only. There is no numeric prefix anywhere
     (folder name, pipeline.json key, registry key all use the bare name). This
     makes adding/removing/reordering steps a registry-only edit, not a renaming
     cascade across the codebase.
@@ -69,14 +69,14 @@ class BaseTrackStep(ABC):
     The richer pre-step page (rendered by main.py before the per-track loop)
     consumes these additional optional attributes:
 
-      long_description — multi-paragraph explanation, what / why / when.
-      methodology      — brief description of the techniques used.
-      references       — list of {authors, title, journal, year, doi} dicts.
-      data_format      — what input data should look like / where it comes from.
-      outputs_overview — short prose about what files will be produced.
-      tips             — list of strings (one tip per line) for the user.
+      long_description  multi-paragraph explanation, what / why / when.
+      methodology       brief description of the techniques used.
+      references        list of {authors, title, journal, year, doi} dicts.
+      data_format       what input data should look like / where it comes from.
+      outputs_overview  short prose about what files will be produced.
+      tips              list of strings (one tip per line) for the user.
 
-    Empty defaults are intentional — only steps that override them get the
+    Empty defaults are intentional. Only steps that override them get the
     expanded page; the rest fall back to the short `description` blurb.
     """
     step_name:        str                 = ""
@@ -111,18 +111,18 @@ class BaseTrackStep(ABC):
     # These are hooks the orchestrator (main.py) may invoke around the per-track
     # loop. The defaults are no-ops, so steps that don't need them just inherit.
     #
-    # `preflight`  — runs ONCE before iterating tracks. Returns a dict that the
+    # `preflight`: runs ONCE before iterating tracks. Returns a dict that the
     #                orchestrator stores on each track's instance as
     #                `self.preflight_config`. Use it to ask the user a single
     #                global question (e.g. "got a local FASTA?") instead of
     #                prompting per-track inside `run()`.
     #
-    # `postflight` — runs ONCE after all tracks have been processed. Receives a
+    # `postflight`: runs ONCE after all tracks have been processed. Receives a
     #                dict {track_id: outcome_dict_from_execute}. Use it to offer
     #                recovery actions (e.g. re-run failed tracks with override
     #                inputs).
     #
-    # `describe_outputs` — instance method returning {Path: short description}
+    # `describe_outputs`: instance method returning {Path: short description}
     #                for the artifacts this step produced. Used by the post-run
     #                file browser to show the user what was written.
 
@@ -164,7 +164,7 @@ class BaseTrackStep(ABC):
 
         Called by execute() right before run() when is_rerun is True, so a forced
         rerun starts from a clean slate (e.g. drop a stale/empty cached FASTA).
-        Default is a no-op — steps that overwrite their outputs need not implement it."""
+        Default is a no-op. Steps that overwrite their outputs need not implement it."""
         return None
 
     def execute(self, input_data=None, force_rerun: bool = False, reconfigure: bool = False) -> dict:
@@ -176,13 +176,13 @@ class BaseTrackStep(ABC):
           {'status': 'skipped', 'reason': 'already_done'}
           {'status': 'error',   'error_message': str, 'error_traceback': str}
 
-        Never raises — callers (main.py REPL) use the status to decide next action.
+        Never raises. Callers (main.py REPL) use the status to decide next action.
 
         Args:
-          input_data  — forwarded to run()
-          force_rerun — if True, ignores cached 'done' status and runs again. Skips a
+          input_data   forwarded to run()
+          force_rerun  if True, ignores cached 'done' status and runs again. Skips a
                         'pending' step (force-rerun is for re-running completed work).
-          reconfigure — explicit per-step/per-track retry: runs regardless of cached
+          reconfigure  explicit per-step/per-track retry: runs regardless of cached
                         status (including 'pending'), and sets is_rerun so run() re-offers
                         config editing. Used by the REPL 'retry' command.
         """
@@ -198,7 +198,7 @@ class BaseTrackStep(ABC):
         if force_rerun and not reconfigure and cached_step_status == 'pending':
             console.print(Rule(f"[dim]{self.track_id}[/dim]", style="dim"))
             console.print(
-                "[dim]⏭  Not yet run — skipping "
+                "[dim]⏭  Not yet run, skipping "
                 "(run the pipeline forward to reach it, or use [r] redo).[/dim]"
             )
             return _build_skipped_outcome('not_yet_run')
@@ -261,7 +261,7 @@ class BaseTrackStep(ABC):
 class BaseGlobalStep(ABC):
     """
     Base for global steps that run once after all tracks complete, combining all results.
-    Same naming policy as BaseTrackStep — step_name only, no numbers.
+    Same naming policy as BaseTrackStep: step_name only, no numbers.
 
     `description` follows the same convention as on BaseTrackStep: a short
     prose summary printed when the step starts. The same optional rich-page
@@ -292,7 +292,7 @@ class BaseGlobalStep(ABC):
         pass
 
     def execute(self, input_data=None, force_rerun: bool = False, reconfigure: bool = False) -> dict:
-        """Same contract as BaseTrackStep.execute() — returns a status dict, never raises."""
+        """Same contract as BaseTrackStep.execute(), returns a status dict, never raises."""
         cached_step_status = get_global_step_status(self.project_name, self.step_key)
 
         if cached_step_status == 'done' and not force_rerun and not reconfigure:

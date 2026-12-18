@@ -2,12 +2,12 @@
 
 This used to be the final pipeline step (`modules/export_bundle/`). It was
 moved here in 2026-05 because the action is *not* a step that computes
-anything — it just packages files that already exist on disk.
+anything: it just packages files that already exist on disk.
 
 The menu is reached from the project REPL via the `[z]` shortcut. It asks
 for scope (full project / single step), an optional opt-in for the heavy
 `predictions/` folder, and a destination (in-project / Linux ~/Downloads /
-Windows-side Downloads — auto-detected via /proc/version + WSLENV + /mnt/c).
+Windows-side Downloads, auto-detected via /proc/version + WSLENV + /mnt/c).
 
 Format selection is automatic:
   - WSL (running under Windows Subsystem for Linux) → .zip (natively openable
@@ -41,7 +41,7 @@ from utils.console import ask, confirm, console, is_interactive_session
 def _is_running_under_wsl() -> bool:
     """True when the process is running inside WSL (WSL1 or WSL2).
 
-    Three independent checks — any one suffices:
+    Three independent checks, any one suffices:
       1. WSLENV environment variable is set (WSL2 always sets it).
       2. /proc/version contains 'microsoft' (reliable on both WSL1 and WSL2).
       3. /proc/sys/fs/binfmt_misc/WSLInterop exists (WSL2 interop marker).
@@ -86,7 +86,7 @@ def _windows_downloads_under_wsl() -> Optional[Path]:
         if candidate.is_dir():
             return candidate
 
-    # Multiple Windows accounts — list them so the user can pick manually.
+    # Multiple Windows accounts, list them so the user can pick manually.
     return None
 
 
@@ -139,7 +139,7 @@ def _prompt_scope() -> Optional[str]:
     if not is_interactive_session():
         return "full"
     choice = ask(
-        "\nArchive scope — type [f]ull project, [s]pecific step, or [c]ancel",
+        "\nArchive scope, type [f]ull project, [s]pecific step, or [c]ancel",
         default="f",
         choices=["f", "s", "c"],
     )

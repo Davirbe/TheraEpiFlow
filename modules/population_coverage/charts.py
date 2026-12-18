@@ -165,7 +165,7 @@ def write_hit_chart_png(
             )
             x_cursor += col_hla_width
 
-    # Totals row — combined coverage = 1 - Π(1 - p_i) per epitope.
+    # Totals row, combined coverage = 1 - Π(1 - p_i) per epitope.
     y_totals = y_header - (n_epitopes + 1) * row_height
     x_cursor = 0.1
     _draw_cell(

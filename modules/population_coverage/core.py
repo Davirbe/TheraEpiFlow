@@ -1,6 +1,6 @@
 """
 Domain logic for population_coverage: database loading, allele-frequency maps
-and the IEDB diploid coverage math. Pure functions — no terminal, no file I/O.
+and the IEDB diploid coverage math. Pure functions, no terminal, no file I/O.
 """
 
 import pickle
@@ -34,8 +34,8 @@ def _load_population_database() -> dict:
     """
     with open(_DB_PATH, "rb") as fh:
         population_db = pickle.load(fh)
-        pickle.load(fh)  # country→ethnicity map — sequenced in the stream, unused here
-        pickle.load(fh)  # ethnicity map — sequenced in the stream, unused here
+        pickle.load(fh)  # country→ethnicity map, sequenced in the stream, unused here
+        pickle.load(fh)  # ethnicity map, sequenced in the stream, unused here
     return population_db
 
 

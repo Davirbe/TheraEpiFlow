@@ -249,7 +249,7 @@ class PredictMurineStep(BaseTrackStep):
         write_user_facing_csv(full_long_df, long_csv_path)
         write_user_facing_csv(aggregated_per_peptide_df, aggregated_csv_path)
 
-        # Slim VIEW: only the columns produced here — drops alleles_bound string for terminal browsing.
+        # Slim VIEW: only the columns produced here, drops alleles_bound string for terminal browsing.
         view_columns = ['peptide', 'best_percentile_label', 'best_percentile_value', 'num_murine_alleles_bound']
         present_view_columns = [c for c in view_columns if c in aggregated_per_peptide_df.columns]
         write_user_facing_csv(aggregated_per_peptide_df[present_view_columns], view_csv_path)

@@ -1,6 +1,6 @@
 """Archive helpers for shipping project outputs off-machine.
 
-Two pairs of entry points — one pair for tar.gz (Linux/native), one for zip
+Two pairs of entry points, one pair for tar.gz (Linux/native), one for zip
 (Windows/WSL). Both pairs share the same structure:
 
   archive_project(name, dst_dir, include_predictions=False)  → tar.gz

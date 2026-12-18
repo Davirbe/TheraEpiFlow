@@ -1,7 +1,7 @@
 """
 UniProt search and sequence-fetch logic for fetch_sequences: organism
 normalization, the search/scoring helpers and record validation. Pure-ish
-domain functions (network GET included) — no Rich tables, no prompts.
+domain functions (network GET included), no Rich tables, no prompts.
 """
 
 import difflib
@@ -105,7 +105,7 @@ def _search_uniprot(organism: str, protein_name: Optional[str], tax_id: Optional
     Uses taxonomy_id when available; falls back to organism_name substring. Fallback chain:
       1. organism + protein_name (protein field)
       2. organism + gene name
-      3. organism only (last resort — warns user)
+      3. organism only (last resort, warns user)
     """
     fields = 'accession,reviewed,protein_name,length,organism_name,organism_id'
     org_filter = f'(taxonomy_id:{tax_id})' if tax_id else f'(organism_name:"{organism}")'
@@ -142,7 +142,7 @@ def _search_uniprot(organism: str, protein_name: Optional[str], tax_id: Optional
 def _sort_and_flag(hits: list[dict]) -> list[dict]:
     """Sorts Swiss-Prot first, TrEMBL second.
     Flags polyproteins (>2× median length) and fragments (<0.4× median) against the
-    global length median — catches reviewed-but-polyprotein entries like alphavirus nsP1."""
+    global length median, catches reviewed-but-polyprotein entries like alphavirus nsP1."""
     reviewed   = [h for h in hits if h['reviewed']]
     unreviewed = [h for h in hits if not h['reviewed']]
     sorted_hits = reviewed + unreviewed

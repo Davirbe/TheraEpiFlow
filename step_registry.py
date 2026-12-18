@@ -1,5 +1,5 @@
 """
-Step registry — the single source of truth for the pipeline's steps and order.
+Step registry, the single source of truth for the pipeline's steps and order.
 
 `STEP_REGISTRY` is an ordered dict (insertion order = pipeline order). Each entry
 maps step_name → (module_path, class_name, step_type), where step_type is 'track'
@@ -7,7 +7,7 @@ maps step_name → (module_path, class_name, step_type), where step_type is 'tra
 
 To add/remove/reorder steps, edit ONLY this dict. step_name is also the folder
 name under modules/ and the key in pipeline.json. The dynamic loaders below make
-the split into per-role packages transparent — they import the package and pull
+the split into per-role packages transparent: they import the package and pull
 the class off it (the package __init__ re-exports it).
 """
 
@@ -33,7 +33,7 @@ STEP_REGISTRY: dict = {
     # NOTE: export_bundle was removed from STEP_REGISTRY in 2026-05.
     # Its tar.gz packaging logic lives at `utils.download_ui.offer_download_menu`
     # and is reached from the project REPL via the [z] shortcut. It is not a
-    # pipeline step (computes nothing new — only packages files already on disk).
+    # pipeline step (computes nothing new, only packages files already on disk).
 }
 
 TRACK_STEPS:  list = [name for name, entry in STEP_REGISTRY.items() if entry[2] == 'track']

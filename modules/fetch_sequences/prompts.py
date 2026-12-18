@@ -51,7 +51,7 @@ def _prompt_selection(hits: list[dict], non_interactive: bool = False) -> dict:
     Non-interactive: Swiss-Prot (any) > non-flagged TrEMBL > first hit.
     Interactive Enter: first non-flagged hit, or first hit if all flagged."""
     if non_interactive:
-        # Swiss-Prot is human-curated — always prefer it, even if flagged
+        # Swiss-Prot is human-curated, always prefer it, even if flagged
         best = (
             next((h for h in hits if h['reviewed']), None)
             or next((h for h in hits if not h.get('flag')), hits[0])

@@ -10,8 +10,8 @@ name: TheraEpiFlow
 #
 # Indirect dependencies (grpcio, protobuf, absl-py and the rest of the
 # TensorFlow closure) are resolved by pip and are NOT pinned here. To capture
-# the exact closure of a working environment — useful when diagnosing a break
-# caused by an indirect upgrade — export it:
+# the exact closure of a working environment, useful when diagnosing a break
+# caused by an indirect upgrade, export it:
 #     conda env export --no-builds -n TheraEpiFlow > /tmp/environment.lock.yml
 #
 # Not covered by any pin: the ~500 MB of MHCFlurry model weights fetched by

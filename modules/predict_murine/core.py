@@ -1,7 +1,7 @@
 """
 Domain logic for predict_murine: ★ peptide loading, synthetic SeqRecords, the
 binder-tier label, the per-tool collapse and the per-peptide aggregation. Pure
-data functions — no Rich, no prompts, no tool invocation.
+data functions, no Rich, no prompts, no tool invocation.
 """
 
 from pathlib import Path
@@ -61,7 +61,7 @@ def _load_star_peptides(track_dir: Path, track_id: str) -> pd.DataFrame:
 # ── Synthetic SeqRecord builder ───────────────────────────────────────────────
 
 def _build_synthetic_seqrecords(peptide_sequences: list[str]) -> list[SeqRecord]:
-    """One SeqRecord per peptide — len(seq) == len(peptide), so no k-mer regeneration."""
+    """One SeqRecord per peptide: len(seq) == len(peptide), so no k-mer regeneration."""
     return [
         SeqRecord(seq=Seq(peptide_string), id=peptide_string, description="")
         for peptide_string in peptide_sequences

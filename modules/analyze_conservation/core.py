@@ -1,7 +1,7 @@
 """
 Conservation domain logic for analyze_conservation: BLOSUM62 substitution
 scoring, MHC-I anchor verdicts, sliding-window identity, per-position stats and
-the IEDB-style summary builder. Pure compute — no Rich, no openpyxl, no prompts.
+the IEDB-style summary builder. Pure compute, no Rich, no openpyxl, no prompts.
 """
 
 from collections import Counter
@@ -251,7 +251,7 @@ def _align_position_stats_to_anchor(
     half right-justified. Middle positions (the MHC-I "bulge") become None.
 
     Guarantees: P2 of every peptide lands at column 1, PΩ at column
-    max_length - 1 — so anchor borders line up across mixed lengths.
+    max_length - 1, so anchor borders line up across mixed lengths.
     """
     aligned_pcts:  list = [None] * max_length
     aligned_annot: list = [""]   * max_length
@@ -291,8 +291,8 @@ def _build_anchor_aligned_xtick_labels(max_length: int) -> list[str]:
 def _compute_position_stats(peptide: str, alignment_tuples: list[tuple]) -> list[dict]:
     """
     For each position in the peptide returns:
-      conservation_pct  — % of variants with the same AA as reference (0–100)
-      top_mutation      — most common substitution string e.g. "Q→R", or "" if 100%
+      conservation_pct  % of variants with the same AA as reference (0–100)
+      top_mutation      most common substitution string e.g. "Q→R", or "" if 100%
     """
     n_variants = len(alignment_tuples)
     stats = []

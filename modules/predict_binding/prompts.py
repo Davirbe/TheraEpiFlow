@@ -12,7 +12,7 @@ _MAX_PEPTIDE_LENGTH = 12
 
 
 def _parse_peptide_lengths(raw_input: str, default_lengths: list) -> list:
-    """Parses peptide length input — comma list or range. Empty input means the
+    """Parses peptide length input: comma list or range. Empty input means the
     defaults; input that cannot be parsed, or that falls outside the 8-12 aa the
     predictors accept, returns [] so the caller can re-ask.
 
@@ -53,7 +53,7 @@ def _parse_peptide_lengths(raw_input: str, default_lengths: list) -> list:
 def _ask_binding_params(
     project_name: str, project_config: dict, is_rerun: bool = False,
 ) -> tuple[list[str], list[int]]:
-    """Returns (hla_alleles, peptide_lengths) — cached on project_config or prompted once.
+    """Returns (hla_alleles, peptide_lengths), cached on project_config or prompted once.
     Defaults: 27-allele MHC-I panel + peptide length 9.
     On a rerun (is_rerun) the saved values are offered for editing instead of being
     reused silently."""

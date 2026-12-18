@@ -1,4 +1,4 @@
-# population_genotype_map.p — source
+# Source of population_genotype_map.p
 
 **File:** `population_genotype_map.p` (~3.6 MB binary pickle)
 

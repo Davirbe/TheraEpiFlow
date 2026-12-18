@@ -1,4 +1,4 @@
-"""generate_report — global step orchestration.
+"""generate_report: global step orchestration.
 
 Reads the three master-table artifacts written by `integrate_data` and the
 IEDB allele-frequency pickle, builds the per-peptide JSON + project-meta +
@@ -7,7 +7,7 @@ to `data/output/REPORT_{project}.html`.
 
 The rendered HTML is fully offline. Google Fonts is the only remote
 dependency and degrades gracefully to system fonts. Downloads (TSV, FASTA,
-matrix) are produced inline in JS via Blob + URL.createObjectURL — no
+matrix) are produced inline in JS via Blob + URL.createObjectURL, no
 external JSZip dependency.
 """
 

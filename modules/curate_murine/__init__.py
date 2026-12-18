@@ -5,17 +5,17 @@ select_representatives. The cumulative-column pattern (each step appending
 columns) stopped at select_representatives because conservation/coverage/
 murine wrote side files. This step resumes it.
 
-No filtering or ranking — every ★ peptide kept; missing annotations stay empty.
+No filtering or ranking, every ★ peptide kept; missing annotations stay empty.
 
 Inputs (track-relative):
-    clusters/CLUSTER_REPR_{track_id}.csv       — ★ table (required)
-    conservation/CONSERVATION_{track_id}.csv   — required
-    coverage/COVERAGE_{track_id}.csv           — required (pivoted long→wide)
-    murine/MURINE_AGG_{track_id}.csv           — optional
+    clusters/CLUSTER_REPR_{track_id}.csv       ★ table (required)
+    conservation/CONSERVATION_{track_id}.csv   required
+    coverage/COVERAGE_{track_id}.csv           required (pivoted long→wide)
+    murine/MURINE_AGG_{track_id}.csv           optional
 
 Outputs (murine/):
-    CURATE_MURINE_{track_id}.csv       — full per-★-peptide master table
-    CURATE_MURINE_VIEW_{track_id}.csv  — slim view
+    CURATE_MURINE_{track_id}.csv       full per-★-peptide master table
+    CURATE_MURINE_VIEW_{track_id}.csv  slim view
     CURATE_MURINE_AUDIT_{track_id}.json
 """
 
@@ -94,7 +94,7 @@ def _load_star_human_table(track_dir: Path, track_id: str) -> pd.DataFrame:
 
 def _load_murine_aggregate_if_present(track_dir: Path, track_id: str) -> pd.DataFrame | None:
     """Loads MURINE_AGG_{track_id}.csv, or returns None if predict_murine was skipped.
-    predict_murine is optional — when absent the master table just lacks the four murine columns."""
+    predict_murine is optional, when absent the master table just lacks the four murine columns."""
     murine_agg_csv = track_dir / "murine" / get_step_filename("MURINE_AGG", track_id)
     if not murine_agg_csv.exists():
         return None

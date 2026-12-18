@@ -38,8 +38,8 @@ def _ensure_tax_id_for_variants(
 ) -> int | None:
     """Guards the variant search when the reference came from a local FASTA.
 
-    Warns if the reference looks like an uncut polyprotein, and — when no tax_id is
-    known (typical for a local FASTA) — explains that intraspecific search needs one and
+    Warns if the reference looks like an uncut polyprotein, and, when no tax_id is
+    known (typical for a local FASTA), explains that intraspecific search needs one and
     (interactively) offers to enter it, saving it to the track config. Returns the tax_id."""
     tax_id = track_config.get("tax_id")
 
@@ -86,7 +86,7 @@ def _ask_scope(
     """Returns (scope, host_filter, family_taxid); all three cached in project_config.
       scope        : "intraspecific" | "interspecific"
       host_filter  : "Homo sapiens" | None  (interspecific only)
-      family_taxid : virus family/genus tax_id | None  (interspecific only) — when set,
+      family_taxid : virus family/genus tax_id | None  (interspecific only), when set,
                      query becomes (taxonomy_id:{family_taxid}) AND (protein_name:"…")
                      instead of an unrestricted protein-name search.
     On a rerun (is_rerun) the saved scope is offered for editing instead of reused silently.

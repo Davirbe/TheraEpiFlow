@@ -6,7 +6,7 @@ These values can be overridden per project in project_config.json.
 from pathlib import Path
 
 # ── Where projects live ───────────────────────────────────────────────────────
-# Anchored on this file's directory, which is the repository root — never on the
+# Anchored on this file's directory, which is the repository root, never on the
 # current working directory. A relative Path('projects') would make
 # `python ~/TheraEpiFlow/main.py`, launched from the home folder, create
 # ~/projects/ and then fail to find it on the next run from another folder.
@@ -39,15 +39,15 @@ DEFAULT_PEPTIDE_LENGTHS = [9]
 MURINE_PEPTIDE_LENGTHS  = [8, 9]
 
 # ── NetMHCpan thresholds ───────────────────────────────────────────────────────
-NETMHC_STRONG_BINDER_EL_RANK = 0.5    # % — strong binder cutoff
-NETMHC_WEAK_BINDER_EL_RANK   = 2.0    # % — weak binder cutoff
+NETMHC_STRONG_BINDER_EL_RANK = 0.5    # %, strong binder cutoff
+NETMHC_WEAK_BINDER_EL_RANK   = 2.0    # %, weak binder cutoff
 NETMHC_IC50_CUTOFF            = 500    # nM
 
 # ── MHCFlurry thresholds ───────────────────────────────────────────────────────
 FLURRY_AFFINITY_CUTOFF        = 500    # nM
 FLURRY_PRESENTATION_MIN       = 0.5    # presentation score minimum
 
-# ── Step 04 — Consensus filter (two-stage) ─────────────────────────────────────
+# ── Step 04: Consensus filter (two-stage) ─────────────────────────────────────
 # Stage 1: parallel intersection of presentation tools (peptide must pass both).
 CONSENSUS_NETMHCPAN_EL_RANK_MAX_PERCENT       = 2.0   # NetMHCpan EL %Rank ≤ 2%
 CONSENSUS_MHCFLURRY_PRESENTATION_PERCENTILE_MAX = 2.0  # MHCflurry presentation %ile ≤ 2%
@@ -100,7 +100,7 @@ MURINE_ALLELES = {
 # ── Variant search ─────────────────────────────────────────────────────────────
 VARIANTS_MAX_RESULTS          = 100
 
-# Identity-based flags (advisory only — search_variants never excludes on identity;
+# Identity-based flags (advisory only, search_variants never excludes on identity;
 # the user decides during manual selection). Exact byte-identical duplicates are still
 # collapsed via the UniProt sequence checksum.
 VARIANTS_UNRELATED_IDENTITY_PERCENT = 30.0   # below this: flag "possibly unrelated" (twilight zone, Rost 1999)

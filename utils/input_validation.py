@@ -2,7 +2,7 @@
 
 Free-text identifier fields (organism, protein, description) block shell-,
 glob- and quoting-breaking characters outright, because those values flow into
-file paths and command lines downstream. Accented characters are not blocked —
+file paths and command lines downstream. Accented characters are not blocked,
 instead an accent-free NFKD form is suggested, so a user typing "Vírus" is
 offered "Virus" rather than having the accent silently mangled.
 
@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from typing import Callable, Optional
 
 # Characters that break shells, globs, redirection, or downstream tooling when
-# they appear in a free-text identifier. Blocked hard — the user must retype.
+# they appear in a free-text identifier. Blocked hard, the user must retype.
 _FORBIDDEN_NAME_CHARS = set('/\\()<>|&;"\'*?')
 
 # Path fields legitimately contain separators and Windows drive colons, so only
@@ -33,10 +33,10 @@ _AMINO_ACIDS = set('ACDEFGHIKLMNPQRSTVWY')
 class ValidationResult:
     """Outcome of validating one raw input string.
 
-    ok          — value is acceptable (possibly with an accent suggestion).
-    value       — the trimmed input as the user typed it.
-    suggestion  — an accent-stripped alternative to offer (None when identical).
-    error       — why the value was hard-blocked (None when ok).
+    ok          value is acceptable (possibly with an accent suggestion).
+    value       the trimmed input as the user typed it.
+    suggestion  an accent-stripped alternative to offer (None when identical).
+    error       why the value was hard-blocked (None when ok).
     """
 
     ok: bool
@@ -90,7 +90,7 @@ def validate_protein_name(raw: str) -> ValidationResult:
 def validate_description(raw: str) -> ValidationResult:
     """Validates a free-prose description. Unlike identifier fields, a
     description never becomes a path or command argument, so only control
-    characters are blocked — parentheses, slashes etc. are legitimate prose."""
+    characters are blocked, parentheses, slashes etc. are legitimate prose."""
     value = raw.strip()
     if not value:
         return ValidationResult(ok=True, value='')
@@ -102,7 +102,7 @@ def validate_description(raw: str) -> ValidationResult:
 def validate_local_path(raw: str) -> ValidationResult:
     """Validates a filesystem path string (existence is checked by the caller).
 
-    Surrounding quotes — common when a path is dragged into the terminal — are
+    Surrounding quotes, common when a path is dragged into the terminal, are
     stripped before validation.
     """
     value = raw.strip().strip('"').strip("'")

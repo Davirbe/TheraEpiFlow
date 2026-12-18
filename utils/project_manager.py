@@ -4,7 +4,7 @@ A project contains one or more sequence tracks (e.g. HPV16_E6, ZIKV_ENVELOPE).
 Tracks share pipeline settings but progress independently through the per-track
 steps; the global steps run once after all tracks complete.
 
-Configuration is built incrementally — only what is needed is asked at each stage:
+Configuration is built incrementally, only what is needed is asked at each stage:
   create_project_interactive()        → project name + description
   setup_project_tracks_interactive()  → organisms, proteins, input source
   Each step adds its own config when it runs (alleles at predict_binding, etc.)
@@ -14,10 +14,10 @@ File structure per project:
     project_config.json    → grows as each step adds its configuration
     pipeline.json          → per-track progress + global step states
     data/
-      input/{track_id}/         — fetch_sequences outputs
-      intermediate/{track_id}/  — per-step folders (predictions, consensus, clusters, …)
-      output/                   — MASTER_TABLE_FULL/VIEW/AUDIT_{project}.*, REPORT_{project}.html
-      downloads/                — optional destination for the [z] download menu archives
+      input/{track_id}/         fetch_sequences outputs
+      intermediate/{track_id}/  per-step folders (predictions, consensus, clusters, …)
+      output/                   MASTER_TABLE_FULL/VIEW/AUDIT_{project}.*, REPORT_{project}.html
+      downloads/                optional destination for the [z] download menu archives
 """
 
 import json
@@ -261,8 +261,8 @@ def create_project(
 
     creation_timestamp = datetime.datetime.now().isoformat()
 
-    # Minimal project config — grows as steps add their configurations.
-    # target_host is fixed at config.TARGET_HOST (Homo sapiens) — HLA-I is human-only.
+    # Minimal project config, grows as steps add their configurations.
+    # target_host is fixed at config.TARGET_HOST (Homo sapiens): HLA-I is human-only.
     project_config = {
         'project_name': project_name,
         'description':  description,
@@ -273,7 +273,7 @@ def create_project(
     with open(project_dir / 'project_config.json', 'w', encoding='utf-8') as config_file:
         json.dump(project_config, config_file, indent=2, ensure_ascii=False)
 
-    # Pipeline state — tracks added when setup_project_tracks_interactive() runs.
+    # Pipeline state, tracks added when setup_project_tracks_interactive() runs.
     # Step keys are bare step names (no numeric prefix). See
     # utils/pipeline_state.py for the migration helper that handles legacy keys.
     # Global steps are pulled live from step_registry so a new global added later
@@ -304,11 +304,11 @@ def create_project(
 
 
 def create_project_interactive() -> str:
-    """Minimal project creation wizard — asks project name + optional description.
+    """Minimal project creation wizard: asks project name + optional description.
     Everything else is asked contextually later; returns the project name."""
     console.print(Panel.fit(
         '[bold cyan]New Project[/bold cyan]\n'
-        '[dim]Minimal setup — organisms, proteins and parameters are asked later.[/dim]',
+        '[dim]Minimal setup: organisms, proteins and parameters are asked later.[/dim]',
         box=box.ROUNDED,
     ))
 
@@ -363,7 +363,7 @@ def _collect_tracks_interactive(default_organism_count: int = 1) -> dict:
 
     Critical free-text fields are followed by a y/n confirm so a typo is fixable in one
     keystroke; the per-pair recap lets the user redo a single pair. Nothing is persisted
-    here — caller owns the final recap and saves only on confirmation, so the outer restart
+    here, caller owns the final recap and saves only on confirmation, so the outer restart
     loop can throw away the whole result on 'n'."""
     # ── How many organisms? ───────────────────────────────────────────────────
     console.print('\n[bold]How many organisms (or genotypes) to analyze?[/bold] '
@@ -446,7 +446,7 @@ def _collect_tracks_interactive(default_organism_count: int = 1) -> dict:
             if protein_count_raw.isdigit() and int(protein_count_raw) > 0 else 1
 
         for protein_index in range(1, number_of_proteins + 1):
-            # Per-protein retry loop — the user can redo a single pair without
+            # Per-protein retry loop, the user can redo a single pair without
             # restarting the whole organism.
             while True:
                 console.print(
@@ -458,7 +458,7 @@ def _collect_tracks_interactive(default_organism_count: int = 1) -> dict:
                 while True:
                     _render_prompt_with_example(
                         title='Protein name',
-                        hint='Name as it should be searched in UniProt — full or abbreviated.',
+                        hint='Name as it should be searched in UniProt, full or abbreviated.',
                         example_lines=[
                             '[bold]Example values[/bold]',
                             '  E6',
@@ -513,7 +513,7 @@ def _collect_tracks_interactive(default_organism_count: int = 1) -> dict:
                         if confirm_value('FASTA path', local_file_path, indent='  '):
                             break
 
-                # Per-pair recap — chance to redo this protein before committing it
+                # Per-pair recap, chance to redo this protein before committing it
                 recap_source = (
                     f'local: {local_file_path}' if input_source == 'local'
                     else 'Search UniProt'
@@ -561,7 +561,7 @@ def setup_project_tracks_interactive(project_name: str) -> dict:
 
     console.print(Panel.fit(
         '[bold cyan]Define organisms and proteins[/bold cyan]\n'
-        '[dim]Each organism+protein pair becomes a [bold]track[/bold] — a unit of\n'
+        '[dim]Each organism+protein pair becomes a [bold]track[/bold], a unit of\n'
         'work the pipeline processes end-to-end and reports separately. All\n'
         'tracks in this project share the same HLA alleles and parameters.\n'
         'Sequences are fetched from UniProt (Swiss-Prot preferred over TrEMBL).[/dim]',
@@ -635,7 +635,7 @@ def setup_project_tracks_interactive(project_name: str) -> dict:
 
 def _clean_track_data(project_name: str, track_id: str):
     """Wipes input + intermediate folders of a track and resets every step status.
-    Used after a track is edited — upstream FASTA may now point at a different sequence."""
+    Used after a track is edited, upstream FASTA may now point at a different sequence."""
     project_dir = PROJECTS_DIR / project_name
 
     track_input_dir = project_dir / 'data' / 'input' / track_id
@@ -655,7 +655,7 @@ def _clean_track_data(project_name: str, track_id: str):
     if track_id in pipeline_state.get('tracks', {}):
         pipeline_state['tracks'][track_id] = {'current_step': 0, 'steps': {}}
     # The global steps (integrate_data, generate_report) aggregate every track,
-    # so editing one track makes their outputs stale — drop their 'done' status
+    # so editing one track makes their outputs stale, drop their 'done' status
     # so they rebuild on the next run.
     pipeline_state['global_steps'] = {}
     with open(pipeline_path, 'w', encoding='utf-8') as pipeline_file:
@@ -808,7 +808,7 @@ def load_project_config(project_name: str) -> dict:
 
 
 def save_project_config(project_name: str, updated_config: dict):
-    """Saves updated project_config — used by each step to add its configuration."""
+    """Saves updated project_config: used by each step to add its configuration."""
     config_path = PROJECTS_DIR / project_name / 'project_config.json'
     with open(config_path, 'w', encoding='utf-8') as config_file:
         json.dump(updated_config, config_file, indent=2, ensure_ascii=False)

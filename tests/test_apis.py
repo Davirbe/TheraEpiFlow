@@ -40,7 +40,7 @@ def info(msg):  print(f"  ℹ  {msg}")
 
 # ── 1. Biopython Entrez ───────────────────────────────────────────────────────
 def test_entrez():
-    section("1. Biopython Entrez — GenBank fetch")
+    section("1. Biopython Entrez: GenBank fetch")
     try:
         from Bio import Entrez, SeqIO
         Entrez.email = "test@theraEPIflow.dev"
@@ -58,7 +58,7 @@ def test_entrez():
         return True
 
     except ImportError:
-        fail("Biopython not installed — run: conda install biopython")
+        fail("Biopython not installed, run: conda install biopython")
         return False
     except Exception as e:
         fail(f"Entrez error: {e}")
@@ -73,7 +73,7 @@ def test_iedb_mhci():
     The URL is imported rather than retyped so this test can never drift from
     the pipeline: if the endpoint or its scheme changes, the test follows. A
     hardcoded copy here once hid a real failure, because the test used HTTPS
-    while the pipeline still used plain HTTP on port 80 — so a firewall that
+    while the pipeline still used plain HTTP on port 80, so a firewall that
     blocked port 80 let the test pass and the pipeline hang.
     """
     section("2. IEDB MHC-I Prediction API")
@@ -129,7 +129,7 @@ def test_mhcflurry():
         return True
 
     except ImportError:
-        fail("MHCFlurry not installed — run: pip install mhcflurry && mhcflurry-downloads fetch")
+        fail("MHCFlurry not installed, run: pip install mhcflurry && mhcflurry-downloads fetch")
         return False
     except Exception as e:
         fail(f"MHCFlurry error: {e}")
@@ -141,7 +141,7 @@ def test_mhcflurry():
 def test_toxinpred3():
     """Checks what screen_toxicity actually uses: the bundled model.pkl.
 
-    The step never shells out to a CLI — it loads
+    The step never shells out to a CLI. It loads
     toxinpred3/model/toxinpred3.0_model.pkl with joblib and scores in memory
     (Model 1: Extra Trees over AAC+DPC). So the only thing worth testing is
     that the pickle is present and deserializes under the pinned sklearn.
@@ -197,7 +197,7 @@ def test_population_coverage():
     """Loads the vendored allele-frequency pickle the way the step does.
 
     The file is versioned inside the repo at
-    modules/population_coverage/data/population_genotype_map.p — there is no
+    modules/population_coverage/data/population_genotype_map.p. There is no
     'existing_scripts' directory and no separate package to import.
     """
     section("5. Population Coverage Pickle")
@@ -214,7 +214,7 @@ def test_population_coverage():
 
     if not _DB_PATH.is_file():
         fail(f"Allele-frequency database missing: {_DB_PATH}")
-        info("  It is versioned in the repo — check that the clone is complete.")
+        info("  It is versioned in the repo, check that the clone is complete.")
         return False
 
     size_mb = _DB_PATH.stat().st_size / (1024 * 1024)
@@ -234,7 +234,7 @@ def test_population_coverage():
     ok(f"Loaded: {len(populations)} class I populations")
     info(f"Sample populations: {populations[:3]}")
     if "World" not in populations:
-        fail("'World' population missing — it is the pipeline default")
+        fail("'World' population missing; it is the pipeline default")
         return False
     ok("'World' present (the default population)")
     return True
@@ -244,7 +244,7 @@ def test_population_coverage():
 
 def main():
     print("\n" + "="*60)
-    print("  TheraEPIflow — API & Tool Availability Tests")
+    print("  TheraEPIflow: API & Tool Availability Tests")
     print("="*60)
 
     results = {
@@ -265,7 +265,7 @@ def main():
 
     print()
     if all_pass:
-        print("  All tests passed — every external dependency is reachable.")
+        print("  All tests passed, every external dependency is reachable.")
         print()
         return 0
 

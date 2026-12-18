@@ -107,7 +107,7 @@ def _predict(peptides: list, model_path: Path) -> tuple[np.ndarray, np.ndarray]:
     )
     toxicity_scores = classifier.predict_proba(feature_matrix)[:, -1]
     # PPV calibration coefficients from upstream ToxinPred3 (python_scripts/toxinpred3.py:346,
-    # Model 1 = AAC+DPC, no MERCI) — reproduces the standalone tool's PPV column.
+    # Model 1 = AAC+DPC, no MERCI), reproduces the standalone tool's PPV column.
     positive_predictive_values = np.clip(toxicity_scores * 1.2341 - 0.1182, 0.0, 1.0)
     return toxicity_scores, positive_predictive_values
 
@@ -284,7 +284,7 @@ class ScreenToxicityStep(BaseTrackStep):
                 f"Available columns: {list(df.columns)}"
             )
 
-        # Encoder knows only the 20 canonical residues — drop empty/ambiguous peptides upfront.
+        # Encoder knows only the 20 canonical residues, drop empty/ambiguous peptides upfront.
         canonical = set(_STD_AAS)
         df = df.dropna(subset=[COLUMN_PEPTIDE]).copy()
         valid_mask = df[COLUMN_PEPTIDE].apply(

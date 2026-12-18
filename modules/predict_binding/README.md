@@ -74,7 +74,7 @@ The first call to `Class1PresentationPredictor.load()` in a session deserialises
 
 `DeprecationWarning`, `FutureWarning` and `UserWarning` are suppressed **only inside a `warnings.catch_warnings()` block** that wraps the MHCFlurry import and the model load, in `_get_presentation_predictor`. MHCFlurry's import chain raises a `pkg_resources is deprecated` notice from setuptools that otherwise collides with the Rich spinner and looks like a freeze.
 
-They used to sit at module level. Because this module is imported early, that silenced those three categories for the **whole process, across all 13 steps** — which is why a 532-line run log contained no warnings at all. Scoping them restored real deprecation notices elsewhere (the first one to reappear exposed a genuine problem in `screen_toxicity`'s feature ordering).
+They used to sit at module level. Because this module is imported early, that silenced those three categories for the **whole process, across all 13 steps**, which is why a 532-line run log contained no warnings at all. Scoping them restored real deprecation notices elsewhere (the first one to reappear exposed a genuine problem in `screen_toxicity`'s feature ordering).
 
 Caveat: `catch_warnings` is not thread-safe, and `step.py` runs NetMHCpan in a thread alongside this block. The window is only the first model load, and the worst case is one cosmetic warning landing in the wrong place.
 

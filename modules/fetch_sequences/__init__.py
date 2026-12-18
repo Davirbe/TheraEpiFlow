@@ -6,11 +6,11 @@ FASTA), lets the user pick among candidates, validates and writes the per-track
 input FASTA plus a registry entry.
 
 Module layout (split by responsibility):
-    step.py     — FetchSequencesStep orchestration (run / describe_outputs)
-    core.py     — organism normalization, UniProt search/scoring, validation
-    io.py       — UniProt FASTA download + local-FASTA loading
-    prompts.py  — interactive candidate selection
-    render.py   — Rich candidates table
+    step.py     FetchSequencesStep orchestration (run / describe_outputs)
+    core.py     organism normalization, UniProt search/scoring, validation
+    io.py       UniProt FASTA download + local-FASTA loading
+    prompts.py  interactive candidate selection
+    render.py   Rich candidates table
 
 ORGANISM_ALIASES is re-exported here because utils.project_manager imports it.
 """

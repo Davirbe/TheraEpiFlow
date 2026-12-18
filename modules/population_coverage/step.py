@@ -285,7 +285,7 @@ class PopulationCoverageStep(BaseTrackStep):
 
             # HLAs appearing in any ★ epitope AND present in the population DB,
             # sorted by per-locus-normalized frequency descending (most frequent
-            # alleles appear leftmost in the hit chart — matches the prototype).
+            # alleles appear leftmost in the hit chart, matches the prototype).
             freq_map = _build_population_freq_map(population_db, population)
             seen_alleles: set[str] = set()
             for result in per_population_details[population]:

@@ -10,7 +10,7 @@ Strictly serial:
   - The pipeline's internal NetMHCpan + MHCFlurry threading inside
     `predict_binding` is preserved (it is production-equivalent).
   - stdin is rerouted to /dev/null on startup so every Rich prompt falls back
-    to its default — wizards never block, never crash.
+    to its default, wizards never block, never crash.
 
 Usage:
     python -m tests.run_replicate --project bench_smoke_test
