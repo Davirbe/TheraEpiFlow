@@ -48,7 +48,24 @@ exec zsh                            # match the shell you just named
 
 ---
 
-## 2. `ImportError: No module named 'pkg_resources'`
+## 2. `setup.sh` stops and asks you to accept Terms of Service
+
+**Symptom.** During `conda env create`, the install pauses on a question like
+`Do you accept the Terms of Service (ToS) for the following channels?` with
+`[(a)ccept/(r)eject/(v)iew]`.
+
+**Cause.** `environment.yml` lists the `defaults` channel, whose Terms of
+Service conda 24 and newer require you to accept once per machine. It is a
+prompt from conda itself, not from this tool.
+
+**Fix.** Type `a` and press Enter. The install then continues on its own.
+Nothing here accepts it for you, because accepting is yours to decide: read the
+terms with `v` first if your institution has rules about it. `setup.sh` is
+otherwise fully non-interactive, so this is the only question it can stop on.
+
+---
+
+## 3. `ImportError: No module named 'pkg_resources'`
 
 **Symptom.** `main.py` exits with this message at startup, or MHCFlurry crashes
 on import.
@@ -67,7 +84,7 @@ bash setup.sh
 
 ---
 
-## 3. `predict_binding` fails with no MHCFlurry models
+## 4. `predict_binding` fails with no MHCFlurry models
 
 **Symptom.** The step errors while loading the presentation predictor, or
 `test_apis.py` reports MHCFlurry as failed with the models missing.
@@ -84,7 +101,7 @@ conda run -n TheraEpiFlow mhcflurry-downloads fetch models_class1_presentation
 
 ---
 
-## 4. `ModuleNotFoundError` for `requests`, `rich` or another dependency
+## 5. `ModuleNotFoundError` for `requests`, `rich` or another dependency
 
 **Symptom.** A step raises `ModuleNotFoundError`, or an IEDB call never
 connects.
@@ -104,7 +121,7 @@ pip install 'requests>=2.31'
 
 ---
 
-## 5. The IEDB API is unreachable
+## 6. The IEDB API is unreachable
 
 **Symptom.** `test_apis.py` fails on the IEDB test; `predict_binding` and
 `predict_murine` cannot run. Every other step works, because they are local.
@@ -118,7 +135,7 @@ fallback: NetMHCpan is the one prediction the tool does not run locally.
 
 ---
 
-## 6. WSL2: the environment is not found until WSL restarts
+## 7. WSL2: the environment is not found until WSL restarts
 
 **Symptom.** After the first `setup.sh` inside WSL, `conda activate` works in a
 new terminal but not in the one that ran setup. Re-sourcing `~/.bashrc` does not
@@ -133,7 +150,7 @@ change.
 
 ---
 
-## 7. WSL2: out of memory during prediction
+## 8. WSL2: out of memory during prediction
 
 **Symptom.** The run is killed during `predict_binding` or `consensus_filter`.
 `free -h` inside WSL shows about half the RAM the host has.
@@ -151,7 +168,7 @@ swap=4GB
 
 ---
 
-## 8. WSL2: the downloaded archive is not in Windows Explorer
+## 9. WSL2: the downloaded archive is not in Windows Explorer
 
 **Symptom.** You used `[z]` in the REPL, chose `~/Downloads/`, and Explorer does
 not show the archive.

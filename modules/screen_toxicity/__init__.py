@@ -135,7 +135,8 @@ def _ask_threshold(project_name: str, project_config: dict, is_rerun: bool = Fal
 
     console.print(Panel(
         "[bold]ToxinPred3 toxicity threshold[/bold]\n\n"
-        "[dim]Peptides with score >= threshold are flagged as toxic and removed.[/dim]\n\n"
+        "[dim]Peptides with score >= threshold are labelled Toxin and carried forward,\n"
+        "not removed: the label and the score travel to the final table.[/dim]\n\n"
         "  [cyan][1][/cyan] 0.38  (ToxinPred3 default, recommended)\n"
         "  [cyan][2][/cyan] 0.50  (more restrictive)\n"
         "  [cyan][3][/cyan] Type a custom value",
