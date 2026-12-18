@@ -71,6 +71,8 @@ table.ep td:first-child{padding-left:10px}
 .pb.borderline,.pb.moderate{background:rgba(255,179,0,.20);color:#ffb300}
 .pb.non_binder,.pb.low{background:rgba(255,82,82,.20);color:#ff5252}
 .pb.unknown,.pb.conservation_unknown{background:rgba(122,154,184,.15);color:#7a9ab8}
+.pb.Toxin{background:rgba(255,82,82,.20);color:#ff5252}
+.pb.Non-Toxin{background:rgba(0,230,118,.18);color:#00e676}
 .mbw{display:flex;align-items:center;gap:4px}
 .mb{height:3px;background:var(--border2);border-radius:2px;width:36px;overflow:hidden}
 .mf{height:100%;border-radius:2px;background:var(--accent)}
@@ -232,6 +234,7 @@ table.mx td.mxtot{font-family:var(--mono);font-size:9px;font-weight:700;padding:
         <button class="fb on" data-filter="flag" data-value="">All</button>
         <button class="fb" data-filter="flag" data-value="strong">★ &lt;0.5</button>
         <button class="fb" data-filter="flag" data-value="conserved">conserved</button>
+        <button class="fb" data-filter="flag" data-value="nontoxic">non-toxic</button>
         <input class="srch" id="srch" placeholder="search seq...">
       </div>
       <div class="tw">
@@ -464,6 +467,23 @@ window.COVERAGE_DB  = {{ coverage_db_json  | safe }};
   // ── Primary population (first configured) drives the Cob.% column ─
   const PRIMARY_POP = META.populations[0] || null;
 
+  // ── Optional columns ─────────────────────────────────────
+  // integrate_data puts every VIEW column outside the base payload under
+  // `optional`, so the keys are whatever the user ticked for this project.
+  // Reading them here is what keeps the table in step with that choice
+  // without editing this template for each new annotation.
+  const OPT_KEYS  = [...new Set(EPS.flatMap(e => Object.keys(e.optional || {})))];
+  const OPT_LABEL = { toxinpred3_label:'Tox', toxinpred3_score:'Tox %', calis_immunogenic:'Immu.' };
+  const optValue  = (e, k) => (e.optional || {})[k];
+  function optCell(e, k){
+    const v = optValue(e, k);
+    if (v == null || v === '') return '<span style="color:var(--text3)">—</span>';
+    if (k === 'toxinpred3_label') return `<span class="pb ${v}">${v}</span>`;
+    if (typeof v === 'boolean')   return v ? '<span class="pb high">yes</span>'
+                                           : '<span class="pb low">no</span>';
+    return `<span style="font-family:var(--mono);font-size:10px">${v}</span>`;
+  }
+
   // ── Columns ──────────────────────────────────────────────
   const COLS = [
     { k:'protein',  l:'Prot',    r:e => `<span style="font-family:var(--mono);font-size:10px">${e.protein}</span>` },
@@ -475,6 +495,9 @@ window.COVERAGE_DB  = {{ coverage_db_json  | safe }};
       r:e => `<span title="${bestPctTooltip(e).replace(/"/g,'&quot;')}">${mpPill(e.best_pct)}</span>` },
     { k:'n_hla',    l:'HLA',     getNum:e => e.n_hla, r:hlaCell },
     { k:'murine',   l:'MHC 🐭', r:murinePill },
+    // No getNum here: the sort reads the raw value out of `optional` instead, so
+    // text labels and numeric scores both sort, each by its own comparator.
+    ...OPT_KEYS.map(k => ({ k:`opt_${k}`, l: OPT_LABEL[k] || k, r: e => optCell(e, k) })),
     { k:'add',      l:'',        r:e => {
         const isSel = selected.has(e.id);
         return `<button class="addbtn ${isSel?'on':''}" data-add="${e.id}">${isSel?'✓':'+'}</button>`;
@@ -488,13 +511,15 @@ window.COVERAGE_DB  = {{ coverage_db_json  | safe }};
       if (filters.organism && e.organism !== filters.organism) return false;
       if (filters.flag === 'strong'   && (e.best_pct == null || e.best_pct >= 0.5)) return false;
       if (filters.flag === 'conserved' && !['perfect','high'].includes(e.cons_label || '')) return false;
+      if (filters.flag === 'nontoxic' && optValue(e, 'toxinpred3_label') === 'Toxin') return false;
       if (filters.search && !e.peptide.toUpperCase().includes(filters.search.toUpperCase())) return false;
       return true;
     });
     const col = COLS.find(c => c.k === sortKey);
     out.sort((a, b) => {
-      const va = col?.getNum ? col.getNum(a) : a[sortKey];
-      const vb = col?.getNum ? col.getNum(b) : b[sortKey];
+      const optKey = sortKey.startsWith('opt_') ? sortKey.slice(4) : null;
+      const va = col?.getNum ? col.getNum(a) : (optKey ? optValue(a, optKey) : a[sortKey]);
+      const vb = col?.getNum ? col.getNum(b) : (optKey ? optValue(b, optKey) : b[sortKey]);
       if (va == null && vb == null) return 0;
       if (va == null) return 1;
       if (vb == null) return -1;
@@ -756,7 +781,8 @@ window.COVERAGE_DB  = {{ coverage_db_json  | safe }};
     const sels = [...selected].map(id => EPS.find(e => e.id === id)).filter(Boolean);
     const popCols = META.populations.map(p => `cov_${p}`);
     const header  = ['organism','protein','peptide','best_pct','n_hla','hla_bound',
-                     ...popCols,'murine_label','murine_pct','cons_100','cons_thr','cons_label'].join('\t');
+                     ...popCols,'murine_label','murine_pct','cons_100','cons_thr','cons_label',
+                     ...OPT_KEYS].join('\t');
     const rows = sels.map(e => [
       e.organism, e.protein, e.peptide,
       e.best_pct ?? '',
@@ -768,6 +794,7 @@ window.COVERAGE_DB  = {{ coverage_db_json  | safe }};
       e.cons_100 ?? '',
       e.cons_thr ?? '',
       e.cons_label ?? '',
+      ...OPT_KEYS.map(k => optValue(e, k) ?? ''),
     ].join('\t'));
     dl([header, ...rows].join('\n') + '\n', `${META.project_name}_selected_epitopes.tsv`, 'text/tab-separated-values');
   }
