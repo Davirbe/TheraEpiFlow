@@ -163,16 +163,19 @@ class ConsensusFilterStep(BaseTrackStep):
         consensus_csv = output_dir / get_step_filename("CONSENSUS", self.track_id)
         write_user_facing_csv(consensus_df, consensus_csv)
 
-        # 7. Calis 2013 immunogenicity
-        immunogenic_df, calis_audit = _apply_calis(consensus_df)
+        # 7. Calis 2013 immunogenicity — scores and flags, never removes.
+        scored_df, calis_audit = _apply_calis(consensus_df)
         flush_stdin()
 
-        if 'calis_score' in immunogenic_df.columns:
-            immunogenic_df['calis_score'] = pd.to_numeric(
-                immunogenic_df['calis_score'], errors='coerce'
+        if 'calis_score' in scored_df.columns:
+            scored_df['calis_score'] = pd.to_numeric(
+                scored_df['calis_score'], errors='coerce'
             ).round(3)
+        # Filename kept: cluster_epitopes' fallback, the validation scripts and the
+        # READMEs all look for CONSENSUS_IMMUNOGENIC. It now holds every peptide,
+        # with calis_immunogenic saying which ones the old cut would have kept.
         immunogenic_csv = output_dir / get_step_filename("CONSENSUS_IMMUNOGENIC", self.track_id)
-        write_user_facing_csv(immunogenic_df, immunogenic_csv)
+        write_user_facing_csv(scored_df, immunogenic_csv)
 
         view_columns = [
             'peptide',
@@ -181,12 +184,13 @@ class ConsensusFilterStep(BaseTrackStep):
             'mhcflurry_best_allele',
             'mhcflurry_presentation_percentile',
             'calis_score',
+            'calis_immunogenic',
         ]
-        view_present_columns = [c for c in view_columns if c in immunogenic_df.columns]
+        view_present_columns = [c for c in view_columns if c in scored_df.columns]
         view_csv = output_dir / get_step_filename("CONSENSUS_VIEW", self.track_id)
-        write_user_facing_csv(immunogenic_df[view_present_columns], view_csv)
+        write_user_facing_csv(scored_df[view_present_columns], view_csv)
 
-        _print_stage4_immunogenicity(len(consensus_df), len(immunogenic_df))
+        _print_stage4_immunogenicity(len(consensus_df), calis_audit['survived'])
 
         # 8. Audit JSON
         audit_data = {
@@ -220,5 +224,5 @@ class ConsensusFilterStep(BaseTrackStep):
             'immunogenic_csv':      str(immunogenic_csv),
             'audit_summary_json':   str(audit_path),
             'phase3_peptide_count': len(consensus_df),
-            'stage2_peptide_count': len(immunogenic_df),
+            'stage2_peptide_count': len(scored_df),
         }

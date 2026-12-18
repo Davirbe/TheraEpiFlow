@@ -230,9 +230,18 @@ def _score_calis(peptide_list: list, allele_imgt: str | None) -> dict:
 
 
 def _apply_calis(consensus_df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    """Applies Calis 2013 grouped by netmhcpan_best_allele; returns (df filtered to score > 0, audit)."""
+    """Applies Calis 2013 grouped by netmhcpan_best_allele; returns (scored df, audit).
+
+    Every peptide is kept. 'calis_immunogenic' flags score > 0, so the cut the
+    score used to make is now a column the user can sort on — Calis is one
+    predictor among several and a negative score is not a disqualification.
+    The audit's 'survived' still counts the flagged rows, which is how many
+    peptides the old filter would have let through."""
     if consensus_df.empty:
-        return consensus_df.assign(calis_score=pd.Series(dtype=float)), {
+        return consensus_df.assign(
+            calis_score=pd.Series(dtype=float),
+            calis_immunogenic=pd.Series(dtype=bool),
+        ), {
             'input': 0, 'scored': 0, 'survived': 0, 'unsupported_allele': 0,
         }
 
@@ -287,14 +296,14 @@ def _apply_calis(consensus_df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     scored_df['calis_score']       = scored_df['peptide'].map(peptide_score_map)
     scored_df['calis_allele_used'] = scored_df['peptide'].map(peptide_allele_map)
 
-    immunogenic_df = scored_df[
+    scored_df['calis_immunogenic'] = (
         scored_df['calis_score'].notna() & (scored_df['calis_score'] > 0)
-    ].copy()
+    )
 
-    return immunogenic_df, {
+    return scored_df, {
         'input':               len(consensus_df),
         'scored':              int(scored_df['calis_score'].notna().sum()),
-        'survived':            len(immunogenic_df),
+        'survived':            int(scored_df['calis_immunogenic'].sum()),
         'unsupported_allele':  unsupported_count,
     }
 

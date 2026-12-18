@@ -172,7 +172,7 @@ def _print_stage3_intersection(intersection_data: dict):
 
 
 def _print_stage4_immunogenicity(n_input: int, n_survivors: int):
-    """Stage 4 — Calis 2013 immunogenicity score filter."""
+    """Stage 4 — Calis 2013 immunogenicity scoring. Annotates; removes nothing."""
     n_discarded     = n_input - n_survivors
     pct_survived    = (n_survivors / n_input * 100) if n_input > 0 else 0.0
     pct_discarded   = 100.0 - pct_survived
@@ -180,18 +180,18 @@ def _print_stage4_immunogenicity(n_input: int, n_survivors: int):
     data_table = _data_table(
         headers = ["", "Peptides"],
         rows = [
-            ["Input (consensus)",  compact_num(n_input)],
-            ["Survivors  ★",       f'[bold green]{compact_num(n_survivors)}[/bold green]  ({pct_survived:.0f}%)'],
-            ["Discarded",          f'[dim]{compact_num(n_discarded)}[/dim]  ({pct_discarded:.0f}%)'],
+            ["Input (consensus)",        compact_num(n_input)],
+            ["Immunogenic (score > 0)",  f'[bold green]{compact_num(n_survivors)}[/bold green]  ({pct_survived:.0f}%)'],
+            ["Not immunogenic (kept)",    f'[dim]{compact_num(n_discarded)}[/dim]  ({pct_discarded:.0f}%)'],
         ],
     )
 
     panel = _stage_panel(
-        title          = "Stage 4: Immunogenicity filter (Calis 2013, score > 0)",
+        title          = "Stage 4: Immunogenicity scoring (Calis 2013)",
         what_happened  = (
             "Applied the Calis 2013 immunogenicity score (based on amino-acid properties at the "
-            "anchor positions of MHC-I epitopes). Kept only peptides predicted to be T-cell "
-            "immunogenic (score > 0)."
+            "anchor positions of MHC-I epitopes). Every peptide is kept; score > 0 is flagged in "
+            "the calis_immunogenic column."
         ),
         reference      = "Calis JJ et al., PLoS Comput Biol 2013, doi:10.1371/journal.pcbi.1003266",
         data_table     = data_table,
@@ -201,7 +201,10 @@ def _print_stage4_immunogenicity(n_input: int, n_survivors: int):
 
     console.print(
         Panel(
-            Text.from_markup(f"[bold green]✓ Final result: {compact_num(n_survivors)} immunogenic consensus peptides[/bold green]"),
+            Text.from_markup(
+                f"[bold green]✓ Final result: {compact_num(n_input)} consensus peptides, "
+                f"{compact_num(n_survivors)} flagged immunogenic[/bold green]"
+            ),
             box=box.HEAVY,
             border_style="green",
             padding=(0, 2),
