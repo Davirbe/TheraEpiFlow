@@ -205,6 +205,25 @@ class SearchVariantsStep(BaseTrackStep):
         if excluded_ref:
             console.print(f"[dim]→ Excluded {excluded_ref} reference accession(s).[/dim]")
 
+        # ── Filter: exclude the reference's own genotype (interspecific only) ──
+        # Excluding the reference accession is not enough: the search asks UniProt for
+        # the whole family, which returns the other isolates of the reference's own
+        # organism too. They are different accessions with the same tax_id, so they
+        # survived the filter, won their genotype bucket at ~100% identity and made
+        # every epitope look conserved against its own genotype ("HPV16 E5 conserved
+        # with HPV16"). Intraspecific searches are the opposite case — comparing
+        # isolates of one organism is the whole point — so they keep them.
+        excluded_self_genotype = 0
+        if scope == "interspecific" and tax_id:
+            before_self_filter = len(candidates)
+            candidates = [c for c in candidates if c.get("tax_id") != tax_id]
+            excluded_self_genotype = before_self_filter - len(candidates)
+            if excluded_self_genotype:
+                console.print(
+                    f"[dim]→ Excluded {excluded_self_genotype} sequence(s) of the reference's "
+                    f"own genotype (tax_id {tax_id}).[/dim]"
+                )
+
         if not candidates:
             console.print("[yellow]⚠ No variants found after excluding references.[/yellow]")
             console.print("[dim]  UniProt has limited intraspecific coverage (few isolates per species).[/dim]")
@@ -340,6 +359,7 @@ class SearchVariantsStep(BaseTrackStep):
             "tax_id":                  tax_id,
             "reference_id":             reference.id,
             "reference_excluded":       list(ref_accessions),
+            "self_genotype_excluded":   excluded_self_genotype,
             "exact_duplicates_excluded": duplicate_accessions,
             "sliced_to_chain":          should_slice_variants,
             "total_raw_results":        before_filter,
