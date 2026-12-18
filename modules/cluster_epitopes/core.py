@@ -20,8 +20,14 @@ _CANONICAL_AMINO_ACIDS = set("ACDEFGHIKLMNPQRSTVWY")
 # ── Input resolution ──────────────────────────────────────────────────────────
 
 def _find_input_file(track_dir: Path, track_id: str) -> Path:
-    """Returns the best available input file for clustering, in priority order."""
+    """Returns the best available input file for clustering, in priority order.
+
+    TOXICITY_ALL comes first so toxicity annotates rather than filters: it carries
+    every screened peptide with its score and label, and those columns travel on
+    through clustering into the master table, where the user judges them. SAFE is
+    kept as a fallback for projects whose toxicity step predates the ALL file."""
     candidate_paths = [
+        track_dir / "toxicity"  / get_step_filename("TOXICITY_ALL",         track_id),
         track_dir / "toxicity"  / get_step_filename("TOXICITY_SAFE",        track_id),
         track_dir / "consensus" / get_step_filename("CONSENSUS_IMMUNOGENIC", track_id),
     ]

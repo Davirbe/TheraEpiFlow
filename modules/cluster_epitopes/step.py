@@ -73,8 +73,9 @@ class ClusterEpitopesStep(BaseTrackStep):
         },
     ]
     data_format = (
-        "Input is automatic: it uses TOXICITY_SAFE_{track_id}.csv from the "
-        "previous step. You will be asked once for:\n"
+        "Input is automatic: it uses TOXICITY_ALL_{track_id}.csv from the "
+        "previous step, toxic peptides included — toxicity annotates, it does "
+        "not filter. You will be asked once for:\n"
         "  • [bold]Identity cutoff[/bold] (0.0–1.0, default 0.8 = 80%).\n"
         "  • [bold]Method[/bold]: cluster_break / single_linkage / clique."
     )

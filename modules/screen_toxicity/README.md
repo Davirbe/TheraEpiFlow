@@ -1,6 +1,7 @@
 # screen_toxicity
 
-Removes toxic peptides from the immunogenic candidate list using ToxinPred3.
+Scores the immunogenic candidate list for toxicity with ToxinPred3 and labels each
+peptide. It annotates: no peptide is removed from the pipeline.
 
 > **Code layout:** single-file module (`__init__.py`), small enough that the per-role split (see the top-level README) would only fragment it. It would split along the standard seams (core/io/prompts/step) if it grew.
 
@@ -55,8 +56,8 @@ Saved to `{track_dir}/toxicity/`:
 
 | File | Contents |
 |---|---|
-| `TOXICITY_ALL_{track_id}.csv` | Every input row, with the three new columns added |
-| `TOXICITY_SAFE_{track_id}.csv` | Only the `Non-Toxin` rows (used by the next step) |
+| `TOXICITY_ALL_{track_id}.csv` | Every input row, with the three new columns added (used by the next step) |
+| `TOXICITY_SAFE_{track_id}.csv` | Only the `Non-Toxin` rows, kept for reference |
 | `TOXICITY_VIEW_{track_id}.csv` | Slim per-step view: `peptide, toxinpred3_score, toxinpred3_ppv, toxinpred3_label` only |
 | `TOXICITY_AUDIT_{track_id}.json` | Run timestamp, threshold, counts, output paths |
 

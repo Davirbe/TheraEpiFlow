@@ -239,8 +239,8 @@ class ScreenToxicityStep(BaseTrackStep):
     )
     outputs_overview = (
         "[bold]TOXICITY_VIEW_{track_id}.csv[/bold]   slim per-step view (peptide + score + PPV + label).\n"
-        "[bold]TOXICITY_SAFE_{track_id}.csv[/bold]   non-toxic peptides only; feeds cluster_epitopes.\n"
-        "[bold]TOXICITY_ALL_{track_id}.csv[/bold]    all peptides screened, with their toxicity score + label.\n"
+        "[bold]TOXICITY_SAFE_{track_id}.csv[/bold]   non-toxic peptides only; kept for reference.\n"
+        "[bold]TOXICITY_ALL_{track_id}.csv[/bold]    all peptides screened, with their toxicity score + label; feeds cluster_epitopes.\n"
         "[bold]TOXICITY_AUDIT_{track_id}.json[/bold] threshold used + counts of toxic/safe."
     )
     tips = [
