@@ -185,14 +185,15 @@ def _print_result(n_input: int, n_toxic: int, n_safe: int, threshold: float):
     t.add_column("", justify="right")
 
     t.add_row("Input (immunogenic epitopes)", str(n_input))
-    t.add_row("Toxic peptides removed",
-              f"[bold red]-{n_toxic}[/bold red]" if n_toxic else "[dim]0[/dim]")
-    t.add_row("Safe [bold green]✓[/bold green]",
+    t.add_row("Labelled Toxin",
+              f"[bold red]{n_toxic}[/bold red]" if n_toxic else "[dim]0[/dim]")
+    t.add_row("Labelled Non-Toxin [bold green]✓[/bold green]",
               f"[bold green]{n_safe}[/bold green]")
 
     console.print(t)
     console.print(
-        f"\n[bold green]RESULT: {n_safe} non-toxic epitopes carried forward to the next step.[/bold green]\n"
+        f"\n[bold green]RESULT: all {n_input} epitopes carried forward, "
+        f"{n_toxic} of them labelled Toxin.[/bold green]\n"
     )
 
 
@@ -202,13 +203,15 @@ class ScreenToxicityStep(BaseTrackStep):
     step_name   = "screen_toxicity"
     description = (
         "Runs ToxinPred3 (AAC+DPC Model 1) on every surviving peptide; "
-        "flags scores at or above 0.38 as toxic and removes them."
+        "labels scores at or above 0.38 as toxic. Annotates, never removes."
     )
     long_description = (
         "Predicts whether each peptide could be inherently toxic to human "
-        "cells, independent of its immunological role. Toxic peptides are "
-        "unsuitable for vaccine constructs even if they are excellent MHC-I "
-        "binders, so they are dropped here before clustering.\n\n"
+        "cells, independent of its immunological role. The label travels with "
+        "the peptide to the master table and the report instead of removing "
+        "it: ToxinPred3 was trained on free bioactive peptides, which is a "
+        "different setting from a 9-mer anchored in an MHC groove, so the "
+        "call belongs to the analyst.\n\n"
         "Uses ToxinPred3 (Model 1: amino-acid composition + dipeptide "
         "composition + Extra Trees classifier). The 0.38 cutoff is the "
         "default calibrated for short peptides in the original paper."
@@ -221,7 +224,7 @@ class ScreenToxicityStep(BaseTrackStep):
         "4. Scores with the pre-trained Extra Trees classifier shipped in "
         "ToxinPred3.\n"
         "5. Label = 'Toxin' when score ≥ 0.38, else 'Non-Toxin'.\n"
-        "6. Drops toxic peptides; non-toxic peptides continue to cluster_epitopes."
+        "6. Every peptide continues to cluster_epitopes, label included."
     )
     references = [
         {
@@ -244,7 +247,7 @@ class ScreenToxicityStep(BaseTrackStep):
         "[bold]TOXICITY_AUDIT_{track_id}.json[/bold] threshold used + counts of toxic/safe."
     )
     tips = [
-        "0.38 is the published threshold; moving it down increases false-positive removals.",
+        "0.38 is the published threshold; moving it down labels more peptides as toxic.",
         "Peptides containing B, J, O, U, X or Z are dropped before scoring (encoder limitation).",
         "Toxicity is sequence-intrinsic, not allele-dependent, so the same verdict applies regardless of which HLA the peptide binds.",
     ]
@@ -255,9 +258,9 @@ class ScreenToxicityStep(BaseTrackStep):
             toxicity_dir / get_step_filename("TOXICITY_VIEW", self.track_id):
                 "Slim per-step view: peptide + toxicity score + PPV + label only.",
             toxicity_dir / get_step_filename("TOXICITY_SAFE", self.track_id):
-                "Non-toxic peptides only, score below threshold. Feeds cluster_epitopes.",
+                "Non-toxic peptides only, score below threshold. Kept for reference.",
             toxicity_dir / get_step_filename("TOXICITY_ALL", self.track_id):
-                "All peptides screened, with toxicity score and is_toxic flag.",
+                "All peptides screened, with toxicity score and label. Feeds cluster_epitopes.",
             toxicity_dir / get_step_filename("TOXICITY_AUDIT", self.track_id, ext="json"):
                 "Run audit: threshold used, counts of toxic/safe.",
         }

@@ -37,19 +37,20 @@ class ConsensusFilterStep(BaseTrackStep):
     description = (
         "Keeps only peptides predicted as binders by BOTH NetMHCpan and "
         "MHCFlurry (percentile threshold), consolidates one row per peptide "
-        "with the joined HLA list, then drops anything Calis 2013 "
-        "immunogenicity scores at zero or below."
+        "with the joined HLA list, then scores Calis 2013 immunogenicity as an "
+        "annotation."
     )
     long_description = (
-        "Two filtering stages back-to-back:\n\n"
+        "One filtering stage, then one scoring stage:\n\n"
         "  • [bold]Stage 1 (Cross-tool consensus)[/bold]: a peptide only passes "
         "if its NetMHCpan EL %rank ≤ 2 AND its MHCFlurry presentation "
         "percentile ≤ 2. Eliminates ~95% of input volume while keeping the "
-        "biologically plausible MHC-I binders.\n\n"
+        "biologically plausible MHC-I binders. This is the pipeline's only "
+        "remaining cut.\n\n"
         "  • [bold]Stage 2 (Calis immunogenicity)[/bold]: each surviving peptide "
-        "is scored by Calis 2013 against its bound HLA allele(s). Peptides "
-        "with score ≤ 0 are dropped, since those are predicted not to elicit a "
-        "T-cell response even though they bind."
+        "is scored by Calis 2013 against its bound HLA allele(s). Nothing is "
+        "dropped: score > 0 sets calis_immunogenic, and a negative score is a "
+        "column to sort on rather than a verdict."
     )
     methodology = (
         "1. Load NetMHCpan + MHCFlurry CSVs from predict_binding.\n"
@@ -61,7 +62,8 @@ class ConsensusFilterStep(BaseTrackStep):
         "tools survive.\n"
         "6. Calis: anchor-mask scoring per peptide; peptides receive the "
         "score from the best of their bound alleles (or default mask if none "
-        "of the bound alleles is in the Calis allele table)."
+        "of the bound alleles is in the Calis allele table). The score is "
+        "recorded, never applied as a filter."
     )
     references = [
         {
@@ -78,7 +80,7 @@ class ConsensusFilterStep(BaseTrackStep):
     )
     outputs_overview = (
         "[bold]CONSENSUS_VIEW_{track_id}.csv[/bold]     slim per-step view (peptide + best percentile per tool + Calis score).\n"
-        "[bold]CONSENSUS_IMMUNOGENIC_{track_id}.csv[/bold] final output: peptides passing Stage 1 + Stage 2.\n"
+        "[bold]CONSENSUS_IMMUNOGENIC_{track_id}.csv[/bold] final output: every Stage 1 peptide, with calis_score + calis_immunogenic.\n"
         "[bold]CONSENSUS_{track_id}.csv[/bold]          Stage 1 only (before Calis filter).\n"
         "[bold]0a/0b/1/2_*.csv[/bold]                   intermediate audit CSVs (one per processing stage).\n"
         "[bold]consensus_audit_summary.json[/bold]      funnel: counts at each filtering stage."
@@ -96,9 +98,9 @@ class ConsensusFilterStep(BaseTrackStep):
                 "Slim per-step view: peptide + best allele/percentile per tool + Calis score.",
             consensus_dir / get_step_filename("CONSENSUS_IMMUNOGENIC", self.track_id):
                 "Final consensus output: peptides that passed BOTH NetMHCpan and MHCFlurry "
-                "AND have a positive Calis 2013 immunogenicity score. Feeds screen_toxicity / cluster_epitopes.",
+                "with their Calis 2013 immunogenicity score and flag. Feeds screen_toxicity / cluster_epitopes.",
             consensus_dir / get_step_filename("CONSENSUS", self.track_id):
-                "Same peptide set BEFORE the Calis immunogenicity filter (Stage 1 only).",
+                "Same peptide set, before the Calis columns were added (Stage 1 only).",
             consensus_dir / 'consensus_audit_summary.json':
                 "Funnel audit: counts at each stage of the consensus pipeline.",
         }
