@@ -38,6 +38,11 @@ _STATIC_CATALOG: list[tuple[str, str, str, bool, bool]] = [
     ('netmhcpan_el_percentile',        'NetMHCpan EL %ile (best allele)', 'binding',      False, False),
     ('mhcflurry_presentation_percentile', 'MHCflurry %ile (best allele)', 'binding',      False, False),
     ('calis_score',                    'Calis immunogenicity score',      'binding',      False, False),
+    ('calis_immunogenic',              'Calis: immunogenic (score > 0)',  'binding',      False, False),
+    # safety — on since toxicity annotates instead of filtering: the label is the
+    # only thing telling the user a Toxin-labelled peptide is sitting in the table.
+    ('toxinpred3_label',               'Toxicity label',                  'safety',       True,  False),
+    ('toxinpred3_score',               'Toxicity score (>= 0.38 = Toxin)', 'safety',      False, False),
     # conservation (default on)
     ('pct_identity_100',               'Conservation 100%',               'conservation', True,  False),
     ('pct_identity_threshold',         'Conservation @ threshold',        'conservation', True,  False),

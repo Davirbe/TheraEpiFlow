@@ -46,7 +46,7 @@ Use default VIEW columns? [Y/n]
 ```
 
 - `Y` → default selection (Organism, Protein, Peptide, Best percentile, HLA alleles bound, Coverage (per population), HLA alleles list, Conservation 100% / @ threshold, Conservation label, Murine binding + tooltip cols).
-- `n` → opens a numbered checkbox UI with the full catalog grouped by topic (binding / conservation / coverage / murine). Toggle by typing numbers; Enter confirms.
+- `n` → opens a numbered checkbox UI with the full catalog grouped by topic (binding / safety / conservation / coverage / murine). Toggle by typing numbers; Enter confirms.
 
 The choice is persisted to `project_config.json` under:
 

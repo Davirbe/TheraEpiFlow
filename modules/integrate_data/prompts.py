@@ -22,11 +22,11 @@ from .core import default_column_selection
 _GROUP_HEADERS = {
     'identity':     'Identity (required)',
     'binding':      'Binding & breadth',
+    'safety':       'Safety',
     'conservation': 'Conservation',
     'coverage':     'Population coverage',
     'murine':       'Murine model',
 }
-_GROUP_ORDER = ['identity', 'binding', 'conservation', 'coverage', 'murine']
 
 
 def _render_catalog(catalog: list[dict], selected: set[str]) -> None:
