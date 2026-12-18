@@ -14,7 +14,7 @@ from pathlib import Path
 
 import requests
 
-# Tests 7 and 8 import from modules/, so the repo root must be importable
+# Tests 4 and 5 import from modules/, so the repo root must be importable
 # regardless of the directory this script is invoked from.
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
@@ -110,10 +110,10 @@ def test_iedb_mhci():
         return False
 
 
-# ── 5. MHCFlurry ─────────────────────────────────────────────────────────────
+# ── 3. MHCFlurry ─────────────────────────────────────────────────────────────
 
 def test_mhcflurry():
-    section("5. MHCFlurry 2.0")
+    section("3. MHCFlurry 2.0")
     try:
         from mhcflurry import Class1PresentationPredictor
         predictor = Class1PresentationPredictor.load()
@@ -136,7 +136,7 @@ def test_mhcflurry():
         return False
 
 
-# ── 7. ToxinPred3 ─────────────────────────────────────────────────────────────
+# ── 4. ToxinPred3 ─────────────────────────────────────────────────────────────
 
 def test_toxinpred3():
     """Checks what screen_toxicity actually uses: the bundled model.pkl.
@@ -146,7 +146,7 @@ def test_toxinpred3():
     (Model 1: Extra Trees over AAC+DPC). So the only thing worth testing is
     that the pickle is present and deserializes under the pinned sklearn.
     """
-    section("7. ToxinPred3")
+    section("4. ToxinPred3")
 
     try:
         from modules.screen_toxicity import _get_model_path
@@ -191,7 +191,7 @@ def test_toxinpred3():
         return False
 
 
-# ── 8. Population Coverage (pickle) ──────────────────────────────────────────
+# ── 5. Population Coverage (pickle) ──────────────────────────────────────────
 
 def test_population_coverage():
     """Loads the vendored allele-frequency pickle the way the step does.
@@ -200,7 +200,7 @@ def test_population_coverage():
     modules/population_coverage/data/population_genotype_map.p — there is no
     'existing_scripts' directory and no separate package to import.
     """
-    section("8. Population Coverage Pickle")
+    section("5. Population Coverage Pickle")
 
     try:
         from modules.population_coverage.core import (
