@@ -221,7 +221,7 @@ class SelectRepresentativesStep(BaseTrackStep):
     )
     tips = [
         "The ★ marker is the contract for downstream steps; preserve the Unicode character on any CSV edit.",
-        "If a cluster has multiple equally-scoring peptides, the first by alphabetical order wins (deterministic tie-break).",
+        "If a cluster has multiple equally-scoring peptides, the first one in input order wins: the tie-break is DataFrame.groupby.idxmax, not alphabetical.",
         "Inspect the XLSX in a spreadsheet to compare members within a cluster; the yellow row is the ★ winner.",
     ]
 

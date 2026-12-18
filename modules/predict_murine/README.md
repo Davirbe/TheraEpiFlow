@@ -54,7 +54,9 @@ Per-peptide label based on the best percentile rank across all H-2 alleles teste
 
 The label is the best (lowest) percentile rank a peptide achieves across all H-2 alleles tested, taking the better of the two predictors per (peptide, allele) pair. The number of H-2 alleles bound at tier `borderline` or better is reported as `num_murine_alleles_bound`.
 
-Thresholds live in `config.py`: `MURINE_OPTIMAL_BINDER_RANK_MAX` (0.5), `MURINE_STRONG_BINDER_EL_RANK` (2.0), `MURINE_BORDERLINE_BINDER_RANK_MAX` (2.5).
+Thresholds live in `config.py`: `MURINE_OPTIMAL_BINDER_RANK_MAX` (0.5), `MURINE_STRONG_BINDER_EL_RANK` (2.0), `MURINE_BORDERLINE_BINDER_RANK_MAX` (2.5). The middle constant is named "strong" but produces the `good` tier; there is no `strong` label.
+
+Two neighbouring constants are **not** read by this step: `MURINE_PEPTIDE_LENGTHS` (the peptides come from the ★ representatives, which already have their length) and `MURINE_PROMISCUOUS_MIN_ALLELES` (config.py says so at the definition).
 
 ## Inputs
 

@@ -2,7 +2,7 @@
 
 Runs two MHC-I binding predictors in parallel against every peptide × HLA allele combination for a track. The two predictors capture complementary signal:
 
-- **NetMHCpan 4.1 EL**: eluted-ligand likelihood scoring, accessed via the IEDB classic HTTP API (`http://tools-cluster-interface.iedb.org/tools_api/mhci/`). No local install required; the API does the work and returns a tab-separated table per allele.
+- **NetMHCpan 4.1 EL**: eluted-ligand likelihood scoring, accessed via the IEDB classic API over HTTPS (`https://tools-cluster-interface.iedb.org/tools_api/mhci/`). No local install required; the API does the work and returns a tab-separated table per allele.
 - **MHCFlurry 2.0**: presentation predictor running entirely locally through the `mhcflurry` Python package (`Class1PresentationPredictor`). Requires `mhcflurry >= 2.0` and a one-time `mhcflurry-downloads fetch` to pull the trained models.
 
 The two are kept separate (no consensus yet) so the downstream `consensus_filter` step can decide what to do with disagreement.
@@ -32,7 +32,7 @@ Asked once and saved to `project_config.json`:
 | Key | Default | Description |
 |---|---|---|
 | `hla_alleles` | `config.DEFAULT_HLA_ALLELES` (27 HLA-A / HLA-B alleles) | IMGT format, e.g. `["HLA-A*02:01", "HLA-B*07:02"]`. |
-| `peptide_lengths` | `[9]` | Any subset of `[8, 9, 10, 11, 12]` for MHC-I. |
+| `peptide_lengths` | `[9]` | Any subset of `[8, 9, 10, 11, 12]` for MHC-I, as a list (`9,10`) or a range (`9-11`). The bound is enforced: a value outside 8–12, or a token that is not a number, re-asks instead of silently falling back to the default. Duplicates and spaces are accepted and normalised. |
 
 Both predictors require the IMGT format (`HLA-A*02:01`). The wizard validates each user-entered allele via `utils.naming.parse_hla_allele`: missing-asterisk and lowercase inputs are auto-corrected with user confirmation; unparseable tokens re-prompt the whole list.
 
@@ -63,7 +63,7 @@ The thresholds are not applied here; they are reported in the audit JSON and pri
 
 | Tool | Source | Version | How invoked |
 |---|---|---|---|
-| **NetMHCpan EL** | IEDB HTTP API `http://tools-cluster-interface.iedb.org/tools_api/mhci/` | 4.1 (whatever the IEDB endpoint currently serves) | One POST per allele, parameters `method=netmhcpan_el`. |
+| **NetMHCpan EL** | IEDB classic API over HTTPS, `https://tools-cluster-interface.iedb.org/tools_api/mhci/` | 4.1 (whatever the IEDB endpoint currently serves) | One POST per allele, parameters `method=netmhcpan_el`. |
 | **MHCFlurry** | `mhcflurry` package on PyPI | `>= 2.0` (requires `Class1PresentationPredictor`) | In-process Python API; one batch call per track. |
 
 **Note.** Because NetMHCpan is a third-party API, the run depends on IEDB availability. Network errors are caught, recorded in the audit JSON, and surfaced to the user via `retry_network_call` (in `utils.retry_helpers`).
@@ -72,7 +72,11 @@ The thresholds are not applied here; they are reported in the audit JSON and pri
 
 The first call to `Class1PresentationPredictor.load()` in a session deserialises TensorFlow weights and may take 20–40 s; the progress description reflects this with `"loading models (first run may take ~30s)"`. The load is wrapped in `retry_network_call` (`max_attempts=2`) so a transient file-system or model-cache error does not abort the step.
 
-`UserWarning` is suppressed at module load (broader than the previous `module="tensorflow"` filter) because MHCFlurry's import chain triggers a `pkg_resources is deprecated` notice from setuptools that otherwise collides with the Rich spinner output and looks like a freeze.
+`DeprecationWarning`, `FutureWarning` and `UserWarning` are suppressed **only inside a `warnings.catch_warnings()` block** that wraps the MHCFlurry import and the model load, in `_get_presentation_predictor`. MHCFlurry's import chain raises a `pkg_resources is deprecated` notice from setuptools that otherwise collides with the Rich spinner and looks like a freeze.
+
+They used to sit at module level. Because this module is imported early, that silenced those three categories for the **whole process, across all 13 steps** — which is why a 532-line run log contained no warnings at all. Scoping them restored real deprecation notices elsewhere (the first one to reappear exposed a genuine problem in `screen_toxicity`'s feature ordering).
+
+Caveat: `catch_warnings` is not thread-safe, and `step.py` runs NetMHCpan in a thread alongside this block. The window is only the first model load, and the worst case is one cosmetic warning landing in the wrong place.
 
 ## References
 

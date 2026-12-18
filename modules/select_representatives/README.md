@@ -49,7 +49,11 @@ norm_alleles         = (n - min_n)     / (max_n - min_n)        → 1.0 if all e
 final_score = (norm_best_percentile + norm_alleles) / 2
 ```
 
-The peptide with the highest `final_score` in each cluster receives `BEST_REPRESENTATIVE = ★`. Ties are broken by row order (first row wins).
+The peptide with the highest `final_score` in each cluster receives `BEST_REPRESENTATIVE = ★`. Ties are broken by row order (first row wins), because the selection is `df.groupby("cluster_id")["final_score"].idxmax()` and `idxmax` returns the first occurrence of the maximum. It is deterministic for a given input file, but it is *input order*, not alphabetical.
+
+### What `best_combined_percentile` is, and is not
+
+`norm_best_percentile` is built from `best_combined_percentile`, which is the `min()` of the NetMHCpan EL %rank and the MHCFlurry presentation percentile. Those are two different scales that happen to share a direction (lower is better), so the minimum is an **optimistic ranking heuristic**, not an absolute quality measure: a peptide can lead on it because one of the two tools is generous. `final_score` is min-max normalised **per track**, so it is not comparable across tracks either.
 
 ## Why minimum percentile, not mean?
 

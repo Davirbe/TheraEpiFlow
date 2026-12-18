@@ -64,6 +64,14 @@ This is a **screening heuristic**, not re-prediction. Pairs with 0 or > 2 mutati
 
 When no FASTA is found, interactive mode offers to provide a local path. Non-interactive mode labels all epitopes `conservation_unknown` and continues.
 
+### What the variant set contains
+
+For an interspecific track, `search_variants` removes every sequence of the reference's own genotype, so conservation here is measured **strictly against other genotypes**. An epitope that is perfectly conserved in its own organism and nowhere else therefore scores `low`, which is the honest answer to "is this epitope shared across types?".
+
+### Length filter
+
+`load_fasta_sequences` keeps only variants whose length is within **±25%** of the reference (`_LENGTH_TOLERANCE` in `core.py`, applied in `io.py`). Divergent proteins whose variants differ in length — membrane proteins are the usual case — can lose every variant to this filter; the step then prints a panel naming the count and says to redo the step with the filter off. The prompt to turn it off is offered only on an interactive redo (`prompt_length_filter`), and the tolerance used is recorded in the audit as `length_filter_tolerance`.
+
 ## Output
 
 | File | Contents |

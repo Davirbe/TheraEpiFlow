@@ -41,7 +41,7 @@ Researchers and collaborators don't always have Python set up; they want to open
 - IEDB pickle loader + per-locus normalization → `modules/population_coverage/core.py`
 - Master-table file naming → `data/output/MASTER_TABLE_*_{project}.{csv,xlsx,json}` produced by `modules/integrate_data/`
 - Conservation label palette → mirrors `modules/analyze_conservation/io.py` (`perfect / high / moderate / low / conservation_unknown`)
-- Coverage palette → mirrors `modules/population_coverage/io.py` (`high ≥ 80% / moderate ≥ 50% / low`)
+- Coverage palette → same four colours as `modules/population_coverage/io.py`, but **not** the same cut points: the HTML bands at `≥ 75% / ≥ 25%` (`covCellHtml` in the template) while the XLSX bands at `≥ 50% / ≥ 10%` (`_COVERAGE_HIGH_BAND` / `_COVERAGE_MODERATE_BAND` in `population_coverage/core.py`). The same epitope can therefore read green in one artifact and yellow in the other. Unifying them changes how already-published figures look, so it is a decision, not a cleanup.
 
 ## Verification
 

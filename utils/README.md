@@ -126,6 +126,10 @@ Captures stdout/stderr at the file-descriptor level (not the Python level) so we
 
 Low-level helpers around `pipeline.json`. Used by `BaseTrackStep.execute()` and the REPL to track per-step status.
 
+`save_pipeline_state` writes atomically: `tempfile.mkstemp` in the same directory, `flush` + `os.fsync`, then `os.replace` (atomic on POSIX), removing the temp file if anything fails. A plain `open(..., "w")` would truncate `pipeline.json` before writing, and an interruption mid-write would leave a project that cannot be opened.
+
+The path comes from `config.PROJECTS_DIR`, which is anchored on the repository root (`Path(__file__).resolve().parent / 'projects'`). Nine modules used to declare their own CWD-relative `Path('projects')`, so running `python ~/TheraEpiFlow/main.py` from another folder created `~/projects/` and then failed to find it again. `config.py` is the single definition; `utils/project_manager.py` re-exports the name so the long-standing `from utils.project_manager import PROJECTS_DIR` keeps working.
+
 | Function | Purpose |
 |---|---|
 | `load_pipeline_state(project_name)` / `save_pipeline_state(project_name, state)` | Read or write the per-track step status file |

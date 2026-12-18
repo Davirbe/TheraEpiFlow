@@ -27,6 +27,12 @@ For each track (organism + protein):
 4. **Select.** Interactive: the user picks a row (or Enter for the suggested one). Non-interactive: Swiss-Prot first, then the first non-flagged TrEMBL hit, then the first hit.
 5. **Polyprotein slicing** (`step._slice_polyprotein_chain`). Flaviviruses (ZIKV/DENV/HCV) exist in UniProt only as a single "Genome polyprotein"; the target protein is a Chain feature inside it. When the entry looks like a polyprotein, the mature chain is sliced out using `utils.uniprot.find_chain_for_protein`. On no match it warns and keeps the full polyprotein.
 6. **Validate & retry** (`core._validate_records` → `utils.fasta_utils.is_valid_sequence`). Rejects sequences shorter than 50 aa or containing ambiguous residues (B, J, O, U, X, Z). If the chosen candidate fails, the next candidate is tried automatically.
+
+### When the organism or protein name is wrong
+
+The name validators only block empty strings, control characters and path-unsafe characters — they cannot know whether an organism exists. A plausible typo therefore reaches UniProt, returns nothing, and the step raises `No results found in UniProt for "{organism}" / "{protein}"`.
+
+`execute()` never lets that propagate: it records `status='error'` in `pipeline.json` and the REPL shows the recovery panel, whose **`[e] edit track config and retry`** option reopens the track editor and re-runs the step against the corrected track. That is the intended way back from a wrong name — the step's own prompts have no "go back" key. Every candidate the search did return is also tried in turn before the step gives up, so a wrong *pick* self-corrects without any of this.
 7. **Persist** the FASTA, a registry of every candidate, and a validation report.
 
 ## Why UniProt

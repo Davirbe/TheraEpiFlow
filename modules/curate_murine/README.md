@@ -24,7 +24,7 @@ left-joins, on `peptide`, the ★ representatives with:
 - **population coverage** (`COVERAGE_{track_id}.csv`, pivoted long→wide): **required**
 - **murine** (`MURINE_AGG_{track_id}.csv`): **optional** (only if `predict_murine` ran)
 
-The `★` marker and all upstream columns are preserved verbatim.
+The `★` marker and all upstream columns are preserved verbatim. That is how the annotations added earlier reach the master table: `calis_score`, `calis_immunogenic` and the three `toxinpred3_*` columns are carried on the ★ rows, not re-read from their own steps.
 
 ## Inputs
 
@@ -47,4 +47,5 @@ The `★` marker and all upstream columns are preserved verbatim.
 - Conservation and coverage are hard requirements; the step errors clearly if
   either is missing. Murine is optional and simply omitted when absent.
 - This per-track table is what `integrate_data` (global) stacks across all tracks
-  into `output/master_table.xlsx`.
+  into `output/MASTER_TABLE_FULL_{project}.xlsx`, plus the user-selected
+  `MASTER_TABLE_VIEW_{project}.xlsx`/`.csv`.

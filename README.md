@@ -11,8 +11,8 @@ Pipeline for identifying and selecting MHC class I (CTL/CD8+) epitopes for thera
 ```
 fetch_sequences        Pull reference protein sequences from UniProt
 predict_binding        NetMHCpan 4.1 EL (IEDB API) + MHCFlurry 2.0 (local)
-consensus_filter       Stage 1: NET ∩ FLURRY presentation, Stage 2: Calis 2013 immunogenicity
-screen_toxicity        ToxinPred3 in-memory predictor, default cutoff 0.38
+consensus_filter       Stage 1: NET ∩ FLURRY presentation (the only cut), Stage 2: Calis 2013 score
+screen_toxicity        ToxinPred3 in-memory predictor, labels at 0.38, removes nothing
 cluster_epitopes       Pairwise identity + NetworkX clustering (cluster_break, default 80%)
 select_representatives Best peptide per cluster (min percentile + allele breadth)
 search_variants        UniProt variant lookup (intraspecific or interspecific scope)
@@ -34,17 +34,20 @@ All **13 pipeline steps** (11 per-track + 2 global) are implemented and validate
 
 ## Why this design
 
-A peptide only earns a spot in the candidate list if three independent pieces of evidence agree.
+A peptide enters the candidate list when **both** presentation predictors agree. Everything after that annotates it, and the analyst decides.
 
-| Biological event | Tool | Field | Cutoff |
+| Biological event | Tool | Field | Role |
 |---|---|---|---|
-| MHC presentation (EL) | NetMHCpan 4.1 via IEDB classic API | `Rnk_EL` | ≤ 2% |
-| MHC presentation (BA + AP) | MHCFlurry 2.0 local | `presentation_percentile` | ≤ 2% |
-| TCR recognition | Calis et al. 2013 via IEDB API | `score` | > 0 |
+| MHC presentation (EL) | NetMHCpan 4.1 via IEDB classic API | `netmhcpan_el_percentile` | **Filter**, ≤ 2% |
+| MHC presentation (BA + AP) | MHCFlurry 2.0 local | `mhcflurry_presentation_percentile` | **Filter**, ≤ 2% |
+| TCR recognition | Calis et al. 2013, vendored locally | `calis_score`, `calis_immunogenic` | Annotation, `> 0` flagged |
+| Intrinsic toxicity | ToxinPred3 Model 1, local | `toxinpred3_score`, `toxinpred3_label` | Annotation, `≥ 0.38` labelled `Toxin` |
 
-Immunogenicity (Calis) is only computed for peptides that already passed the binding intersection. Scoring TCR contact on something that failed presentation would just waste API calls.
+The intersection of the two presentation predictors is the **only** cut the pipeline makes. Calis and ToxinPred3 used to remove peptides as well; both now record their verdict and pass the peptide on, because each is a single predictor applied outside the setting it was trained for — Calis is a weak discriminator for one peptide by its own paper, and ToxinPred3 was trained on free bioactive peptides rather than on a 9-mer anchored in an MHC groove. Expect a master table roughly twice as long as before, with `Toxin` and `calis_immunogenic = False` rows in it by design.
 
-Toxicity is screened right after the consensus filter, before clustering. Removing toxic peptides first keeps clusters meaningful and avoids work on candidates that would be discarded anyway.
+Immunogenicity is still computed only for peptides that passed the binding intersection: scoring TCR contact on something that failed presentation would be wasted work.
+
+Toxicity is still screened before clustering, so the label is attached when clusters form and the representative can be judged on it.
 
 ### Per-step module layout
 
@@ -264,17 +267,17 @@ Two stages.
 
 Stage 1 keeps only peptides predicted as presented by both NetMHCpan and MHCFlurry. Per-peptide aggregation collapses N rows (one per allele) into one row per peptide, recording the best allele and the joined HLA list.
 
-Stage 2 sends the surviving peptides to the IEDB Calis 2013 immunogenicity endpoint and keeps those with `score > 0`.
+Stage 2 scores the surviving peptides with the vendored Calis 2013 implementation — locally, with no API call — and records `calis_score` plus the boolean `calis_immunogenic` (`score > 0`). No peptide is removed.
 
 Audit files preserve every intermediate state for reproducibility.
 
 ### screen_toxicity
 
-Loads the ToxinPred3 Model 1 (AAC + DPC features, Extra Trees) once with joblib and predicts in memory, no temporary files or subprocess. Computes the ML score and the calibrated PPV. Default cutoff is 0.38. Drops rows with non-canonical residues (`X`, `B`, `Z`) before predicting. Outputs a full table and a safe-only table for the next step. See `modules/screen_toxicity/README.md`.
+Loads the ToxinPred3 Model 1 (AAC + DPC features, Extra Trees) once with joblib and predicts in memory, no temporary files or subprocess. Computes the ML score and the calibrated PPV. Default cutoff is 0.38, and at or above it the peptide is **labelled** `Toxin` — not removed. Rows with non-canonical residues (`B`, `J`, `O`, `U`, `X`, `Z`) are dropped before predicting, because the encoder cannot represent them. Outputs the full labelled table, which the next step reads, plus a safe-only table kept for reference. See `modules/screen_toxicity/README.md`.
 
 ### cluster_epitopes
 
-Groups safe epitopes by pairwise sequence identity using Biopython global alignment and NetworkX. Three methods available; `cluster_break` is the default.
+Groups the screened epitopes — `Toxin`-labelled ones included — by pairwise sequence identity using Biopython global alignment and NetworkX. Three methods available; `cluster_break` is the default.
 
 `cluster_break` starts from connected components and iteratively removes the minimum-weight edge from any component whose average intra-cluster similarity falls below the threshold. This avoids "bridge" groupings where peptides with distinct TCR recognition land in the same cluster. It matters because pMHC-TCR recognition is highly sensitive to anchor position differences.
 
@@ -289,13 +292,13 @@ Selects one representative peptide per cluster using a combined score: minimum p
 Queries UniProt REST API for protein variants. Two scopes:
 
 - **Intraspecific**: variants within the same taxonomy ID (e.g. different HPV16 isolates, SARS-CoV-2 strains)
-- **Interspecific**: same protein name across related species, with optional host filter (e.g. E5 from HPV16, HPV18, HPV31 infecting Homo sapiens)
+- **Interspecific**: same protein name across related species, with optional host filter (e.g. E5 from HPV18, HPV31, HPV33 against an HPV16 reference). Sequences of the reference's **own** genotype are excluded: the family-wide query returns them under other accessions, and leaving them in made every epitope look conserved against itself.
 
 The multi-FASTA is written once and cached permanently. On re-run the user can choose to keep or regenerate the file. Identity to the reference is computed and shown, but it never excludes: near-identical (≥ 99%), possibly-unrelated (< 30%) and uncut-polyprotein candidates are only **flagged**, and the user decides which to keep during selection (intraspecific conservation usually *wants* the near-identical isolates). Exact-duplicate sequences are collapsed to one row. See `modules/search_variants/README.md`.
 
 ### analyze_conservation
 
-Measures how faithfully each ★ representative appears across the variant sequences from `search_variants`. Uses a sliding window: for each variant the best-matching window of the same length as the peptide is found and its per-position identity is recorded.
+Measures how faithfully each ★ representative appears across the variant sequences from `search_variants`. Uses a sliding window: for each variant the best-matching window of the same length as the peptide is found and its per-position identity is recorded. For an interspecific track the variant set holds no sequence of the reference's own genotype, so conservation here means "shared across other genotypes".
 
 The analysis threshold is configurable (default 1.0 = exact match) and feeds the `pct_identity_threshold` summary column. The `conservation_label` (perfect / high / moderate / low / conservation_unknown) and all row colours are based on `mean_max_identity` and never change regardless of the chosen threshold. It is qualitative and removes no epitopes.
 
