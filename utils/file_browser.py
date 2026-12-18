@@ -33,6 +33,7 @@ from rich.syntax import Syntax
 from rich.table import Table
 from rich.text import Text
 
+from config import PROJECTS_DIR
 from utils.console import console, format_file_size_human
 
 MAX_INLINE_CSV_ROWS = 15
@@ -533,7 +534,7 @@ def run_project_browser(project_name: str) -> None:
     Inside Tracks: Track → Phase folder → Files → Header preview.
     Press 'b' to step back, 'q' (or Enter at the top) to leave.
     """
-    project_root = Path("projects") / project_name
+    project_root = PROJECTS_DIR / project_name
     if not project_root.exists():
         console.print(f"[red]Project not found: {project_name}[/red]")
         return

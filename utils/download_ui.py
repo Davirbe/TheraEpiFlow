@@ -27,6 +27,7 @@ from rich import box
 from rich.panel import Panel
 from rich.text import Text
 
+from config import PROJECTS_DIR
 from step_registry import STEP_REGISTRY
 from utils.archive import (
     archive_project, archive_project_zip,
@@ -92,7 +93,7 @@ def _windows_downloads_under_wsl() -> Optional[Path]:
 # ── Destination + scope prompts ───────────────────────────────────────────────
 
 def _candidate_destinations(project_name: str) -> list[tuple[str, Path]]:
-    in_project = Path("projects") / project_name / "downloads"
+    in_project = PROJECTS_DIR / project_name / "downloads"
     candidates: list[tuple[str, Path]] = [
         ("In-project folder (always available)", in_project),
     ]

@@ -62,7 +62,7 @@ def _inspect_track_fasta_status(
             "status":        str,   # "ok" | "missing_fasta" | "no_reference" | "length_mismatch"
         }
     """
-    project_root = Path("projects") / project_name
+    project_root = config.PROJECTS_DIR / project_name
     track_dir = project_root / "data" / "intermediate" / track_id
     input_track_dir = project_root / "data" / "input" / track_id
 
@@ -128,7 +128,7 @@ def _identify_problematic_tracks(
             continue
 
         audit_path = (
-            Path("projects") / project_name / "data" / "intermediate" / track_id /
+            config.PROJECTS_DIR / project_name / "data" / "intermediate" / track_id /
             "conservation" / get_step_filename("CONSERVATION_AUDIT", track_id, ext="json")
         )
         if not audit_path.exists():

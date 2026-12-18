@@ -96,7 +96,15 @@ def _predict(peptides: list, model_path: Path) -> tuple[np.ndarray, np.ndarray]:
             )
             toxicity_progress_bar.advance(feature_task_id)
 
-    feature_matrix  = np.array(feature_vectors_per_peptide, dtype=np.float32)
+    # Hand the model a named frame instead of a bare array: scikit-learn then checks
+    # our column order against the training order on every call, rather than trusting
+    # that _STD_AAS and _dpc_vector's loop nesting still agree with the pickle.
+    # A mismatched order would shift every score with no visible symptom.
+    feature_matrix  = pd.DataFrame(
+        feature_vectors_per_peptide,
+        columns=classifier.feature_names_in_,
+        dtype=np.float32,
+    )
     toxicity_scores = classifier.predict_proba(feature_matrix)[:, -1]
     # PPV calibration coefficients from upstream ToxinPred3 (python_scripts/toxinpred3.py:346,
     # Model 1 = AAC+DPC, no MERCI) — reproduces the standalone tool's PPV column.

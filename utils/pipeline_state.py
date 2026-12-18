@@ -17,7 +17,7 @@ import tempfile
 import datetime
 from pathlib import Path
 
-PROJECTS_DIR = Path("projects")
+from config import PROJECTS_DIR
 
 _LEGACY_STEP_KEY_PATTERN = re.compile(r'^step\d{2}_(.+)$')
 

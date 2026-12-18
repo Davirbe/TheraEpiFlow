@@ -41,7 +41,9 @@ from utils.input_validation import (
 )
 from utils.naming import build_track_id
 
-PROJECTS_DIR = Path('projects')
+# Re-exported here so the long-standing `from utils.project_manager import
+# PROJECTS_DIR` keeps working; the definition itself lives in config.py.
+from config import PROJECTS_DIR
 REGISTRY_FILE = PROJECTS_DIR / 'projects_registry.json'
 
 TRACK_INTERMEDIATE_FOLDERS = [
@@ -824,23 +826,36 @@ def update_last_used(project_name: str):
 
 # ── Project listing ────────────────────────────────────────────────────────────
 
-def list_projects(expected_track_step_names: list = None) -> list:
+def list_projects(expected_track_step_names: list = None,
+                  expected_global_step_names: list = None) -> list:
     """Returns all projects with metadata for the TUI list.
     A track is 'completed' when every step in expected_track_step_names is 'done' for it;
-    caller (main.py) owns the canonical step list. Without it completed_tracks falls back to 0."""
+    caller (main.py) owns the canonical step lists. Without them completed_tracks
+    falls back to 0 and the status falls back to the registry's stored value.
+
+    Track count and status are derived from pipeline.json rather than read from the
+    registry, because the registry's copies go stale: track_count is written only by
+    the interactive track wizard (programmatic seeding leaves it at 0) and status is
+    written once at creation and never updated (every project read 'in_progress'
+    forever, finished ones included)."""
     registry = _load_registry()
     projects_list = []
-    expected_set = set(expected_track_step_names or [])
+    expected_set        = set(expected_track_step_names or [])
+    expected_global_set = set(expected_global_step_names or [])
 
     for project_name, project_meta in registry['projects'].items():
         pipeline_path = PROJECTS_DIR / project_name / 'pipeline.json'
-        completed_track_count = 0
-        total_track_count     = project_meta.get('track_count', 0)
-
-        if pipeline_path.exists() and expected_set:
+        pipeline_state: dict = {}
+        if pipeline_path.exists():
             with open(pipeline_path, encoding='utf-8') as pipeline_file:
                 pipeline_state = json.load(pipeline_file)
-            for track_state in pipeline_state.get('tracks', {}).values():
+
+        track_states          = pipeline_state.get('tracks', {})
+        total_track_count     = len(track_states) or project_meta.get('track_count', 0)
+        completed_track_count = 0
+
+        if expected_set:
+            for track_state in track_states.values():
                 done_step_names = {
                     name for name, value in track_state.get('steps', {}).items()
                     if value.get('status') == 'done'
@@ -848,10 +863,22 @@ def list_projects(expected_track_step_names: list = None) -> list:
                 if expected_set.issubset(done_step_names):
                     completed_track_count += 1
 
+        # 'completed' only when every track finished every per-track step AND the
+        # global steps ran, so the label never implies a report that is not on disk.
+        done_global_steps = {
+            name for name, value in pipeline_state.get('global_steps', {}).items()
+            if value.get('status') == 'done'
+        }
+        is_finished = (
+            total_track_count > 0
+            and completed_track_count == total_track_count
+            and expected_global_set.issubset(done_global_steps)
+        )
+
         projects_list.append({
             'name':             project_name,
             'description':      project_meta.get('description', ''),
-            'status':           project_meta.get('status', 'unknown'),
+            'status':           'completed' if is_finished else project_meta.get('status', 'unknown'),
             'created_at':       project_meta.get('created_at', ''),
             'last_used':        project_meta.get('last_used', ''),
             'track_count':      total_track_count,

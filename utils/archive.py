@@ -24,7 +24,7 @@ import zipfile
 from pathlib import Path
 
 
-_PROJECTS_DIR = Path("projects")
+from config import PROJECTS_DIR as _PROJECTS_DIR
 
 # Per-track sub-folder owned by each track-level step.
 _STEP_TO_TRACK_SUBFOLDER: dict[str, str] = {

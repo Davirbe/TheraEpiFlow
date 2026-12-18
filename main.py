@@ -370,7 +370,8 @@ def _run_project_menu_loop():
     while True:
         console.clear()
         _print_header()
-        all_projects = list_projects(expected_track_step_names=TRACK_STEPS)
+        all_projects = list_projects(expected_track_step_names=TRACK_STEPS,
+                                     expected_global_step_names=GLOBAL_STEPS)
         _render_project_menu_table(all_projects)
         _render_project_menu_actions(any_projects=bool(all_projects))
 
@@ -550,7 +551,8 @@ def command_list_projects(show_header: bool = False):
     if show_header:
         _print_header()
 
-    all_projects = list_projects(expected_track_step_names=TRACK_STEPS)
+    all_projects = list_projects(expected_track_step_names=TRACK_STEPS,
+                                 expected_global_step_names=GLOBAL_STEPS)
 
     if not all_projects:
         console.print(Panel(

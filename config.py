@@ -3,6 +3,16 @@ Global default configuration for TheraEpiFlow pipeline.
 These values can be overridden per project in project_config.json.
 """
 
+from pathlib import Path
+
+# ── Where projects live ───────────────────────────────────────────────────────
+# Anchored on this file's directory, which is the repository root — never on the
+# current working directory. A relative Path('projects') would make
+# `python ~/TheraEpiFlow/main.py`, launched from the home folder, create
+# ~/projects/ and then fail to find it on the next run from another folder.
+# This is the single definition; every module imports it from here.
+PROJECTS_DIR = Path(__file__).resolve().parent / 'projects'
+
 # ── Target host ────────────────────────────────────────────────────────────────
 # Fixed: the pipeline targets human HLA-I, so the host is always Homo sapiens.
 # Murine prediction uses a separate H-2 allele set (see MURINE_ALLELES in this file).

@@ -14,10 +14,6 @@ import warnings as _warnings_module
 _os_module.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
 _os_module.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
 _os_module.environ.setdefault("CUDA_VISIBLE_DEVICES", _os_module.environ.get("CUDA_VISIBLE_DEVICES", ""))
-_warnings_module.filterwarnings("ignore", category=DeprecationWarning)
-_warnings_module.filterwarnings("ignore", category=FutureWarning)
-# UserWarning broadened: MHCFlurry's import chain raises pkg_resources warnings that collide with the Progress spinner.
-_warnings_module.filterwarnings("ignore", category=UserWarning)
 _logging_module.getLogger("tensorflow").setLevel(_logging_module.ERROR)
 _logging_module.getLogger("mhcflurry").setLevel(_logging_module.ERROR)
 _logging_module.getLogger("absl").setLevel(_logging_module.ERROR)
@@ -162,22 +158,31 @@ def _get_presentation_predictor(load_capture_sink: list[str] | None = None):
     if _CACHED_PRESENTATION_PREDICTOR is not None:
         return _CACHED_PRESENTATION_PREDICTOR, False
 
-    from mhcflurry import Class1PresentationPredictor
+    # MHCFlurry's import chain raises pkg_resources/TensorFlow warnings that would
+    # break up the Progress spinner. Keep the filters scoped to this block: applying
+    # them at module level silences pandas/NumPy warnings in every other step too,
+    # which hides real deprecations behind an all-green log.
+    with _warnings_module.catch_warnings():
+        _warnings_module.simplefilter("ignore", DeprecationWarning)
+        _warnings_module.simplefilter("ignore", FutureWarning)
+        _warnings_module.simplefilter("ignore", UserWarning)
 
-    def _load_mhcflurry_models():
-        with capture_fd_output() as load_capture:
-            loaded_predictor = Class1PresentationPredictor.load()
-        if load_capture_sink is not None:
-            load_capture_sink.append(load_capture.stderr)
-            load_capture_sink.append(load_capture.stdout)
-        return loaded_predictor
+        from mhcflurry import Class1PresentationPredictor
 
-    _CACHED_PRESENTATION_PREDICTOR = retry_network_call(
-        _load_mhcflurry_models,
-        operation_description="MHCFlurry model load",
-        max_attempts=2,
-        initial_backoff_seconds=2.0,
-    )
+        def _load_mhcflurry_models():
+            with capture_fd_output() as load_capture:
+                loaded_predictor = Class1PresentationPredictor.load()
+            if load_capture_sink is not None:
+                load_capture_sink.append(load_capture.stderr)
+                load_capture_sink.append(load_capture.stdout)
+            return loaded_predictor
+
+        _CACHED_PRESENTATION_PREDICTOR = retry_network_call(
+            _load_mhcflurry_models,
+            operation_description="MHCFlurry model load",
+            max_attempts=2,
+            initial_backoff_seconds=2.0,
+        )
     return _CACHED_PRESENTATION_PREDICTOR, True
 
 

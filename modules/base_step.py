@@ -21,6 +21,7 @@ from typing import ClassVar, Optional
 
 from rich.rule import Rule
 
+from config import PROJECTS_DIR
 from utils.console import console, is_interactive_session
 from utils.file_browser import browse_step_outputs
 from utils.pipeline_state import (
@@ -91,7 +92,7 @@ class BaseTrackStep(ABC):
         self.project_name    = project_name
         self.project_config  = project_config
         self.track_id        = track_id
-        self.project_dir     = Path("projects") / project_name
+        self.project_dir     = PROJECTS_DIR / project_name
         self.track_dir       = self.project_dir / "data" / "intermediate" / track_id
         self.input_dir       = self.project_dir / "data" / "input"
         self.output_dir      = self.project_dir / "data" / "output"
@@ -278,7 +279,7 @@ class BaseGlobalStep(ABC):
     def __init__(self, project_name: str, project_config: dict):
         self.project_name     = project_name
         self.project_config   = project_config
-        self.project_dir      = Path("projects") / project_name
+        self.project_dir      = PROJECTS_DIR / project_name
         self.intermediate_dir = self.project_dir / "data" / "intermediate"
         self.output_dir       = self.project_dir / "data" / "output"
 
