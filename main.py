@@ -99,6 +99,7 @@ from step_registry import (
     _import_step_class,
     _resolve_step_name_from_user_input,
     _step_is_implemented,
+    steps_matching,
 )
 
 PIPELINE_VERSION = '1.0.0-dev'
@@ -1455,7 +1456,14 @@ def _redo_from_step(project_name: str):
         return
     target_step_name = _resolve_step_name_from_user_input(step_text)
     if target_step_name is None or not _step_is_implemented(target_step_name):
-        console.print(f'[red]No implemented step matches "{step_text}".[/red]')
+        ambiguous = steps_matching(step_text)
+        if len(ambiguous) > 1:
+            console.print(
+                f'[yellow]"{step_text}" matches {len(ambiguous)} steps: '
+                f'{", ".join(ambiguous)}. Type one of them.[/yellow]'
+            )
+        else:
+            console.print(f'[red]No implemented step matches "{step_text}".[/red]')
         return
 
     plan = _invalidate_downstream(project_name, target_step_name, dry_run=True)

@@ -64,13 +64,28 @@ def _step_is_implemented(step_name: str) -> bool:
 
 def _resolve_step_name_from_user_input(user_text: str) -> Optional[str]:
     """
-    Allows users to type a unique prefix instead of the full step name.
-    Returns the matched step_name, or None if no match / ambiguous.
+    Allows users to type a unique prefix, or a unique substring, instead of the
+    full step name. Returns the matched step_name, or None if no match or more
+    than one.
+
+    The substring pass exists because most step names start with a verb while
+    users type the noun they remember: "toxicity" for screen_toxicity,
+    "conservation" for analyze_conservation, "variants" for search_variants.
+    Prefixes are tried first, so an exact name never loses to a longer one.
     """
-    candidates = [s for s in STEP_REGISTRY if s.startswith(user_text)]
-    if len(candidates) == 1:
-        return candidates[0]
     if user_text in STEP_REGISTRY:
         return user_text
+    prefix_matches = [s for s in STEP_REGISTRY if s.startswith(user_text)]
+    if len(prefix_matches) == 1:
+        return prefix_matches[0]
+    substring_matches = [s for s in STEP_REGISTRY if user_text in s]
+    if len(substring_matches) == 1:
+        return substring_matches[0]
     return None
+
+
+def steps_matching(user_text: str) -> list:
+    """Every step name containing `user_text`. Used to turn "no match" into a
+    list of the candidates when the user's word fits more than one step."""
+    return [s for s in STEP_REGISTRY if user_text in s]
 
