@@ -35,8 +35,7 @@ Split by responsibility (one role per file):
 First file found in this order:
 
 1. `intermediate/{track_id}/toxicity/TOXICITY_ALL_{track_id}.csv` (preferred, post-toxicity)
-2. `intermediate/{track_id}/toxicity/TOXICITY_SAFE_{track_id}.csv` (fallback, projects run before toxicity became an annotation)
-3. `intermediate/{track_id}/consensus/CONSENSUS_IMMUNOGENIC_{track_id}.csv` (fallback)
+2. `intermediate/{track_id}/consensus/CONSENSUS_IMMUNOGENIC_{track_id}.csv` (fallback, when the toxicity step failed)
 
 `ALL` is preferred over `SAFE` because toxicity annotates rather than filters: peptides
 labelled `Toxin` stay in the table, carrying their score, for the user to judge.
